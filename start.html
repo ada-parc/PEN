@@ -1,0 +1,298 @@
+<!doctype html>
+<!--
+  PEN gate: the first page a new visitor sees.
+
+  Step 1 asks "Which are you?" with two large choices. A navigator goes on to
+  step 2 and types their personal code (the same check as
+  assets/navigator-init.html: "N-", three digits, one Damm check digit).
+  A public visitor goes straight in. Steps are views of this one page,
+  switched by the address hash (#navigator), so Back works.
+
+  What it remembers, in this browser only (nothing is sent anywhere):
+    pen:nav:v1   the navigator code, same key and shape navigator-init.html uses
+    pen:gate:v1  {"choice":"public"} when a visitor chose the public view
+
+  assets/gate-init.html sends every page here when neither key is set, with
+  ?next=<the page they asked for>. This page returns them to it afterwards,
+  and to index.html when there is no next. A personal link (?nav=...) skips
+  the gate entirely, so a navigator who uses their link never sees it.
+
+  Not a Quarto page on purpose: no navbar or progress bar in the way. It is
+  copied to _site by `resources` in _quarto.yml. Colors and type come from
+  assets/tokens.css and follow the reader's saved Display theme. No raw hex.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Welcome to PEN</title>
+<link rel="icon" href="assets/brand/pen-favicon.svg" type="image/svg+xml">
+<script>
+  // The reader's Display theme and text size (assets/display-init.html).
+  (function () {
+    try {
+      var o = JSON.parse(localStorage.getItem("pen:display:v1") || "{}") || {};
+      var t = o.theme;
+      if (t === "auto") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      if (["light", "dark", "contrast"].indexOf(t) === -1) t = matchMedia("(prefers-contrast: more)").matches ? "contrast" : "light";
+      document.documentElement.setAttribute("data-pen-theme", t);
+      if (["125", "150"].indexOf(o.size) !== -1) document.documentElement.style.fontSize = (19 * o.size / 100) + "px";
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="assets/tokens.css">
+<style>
+  :root { font-size: 19px; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    background: var(--pen-bg); color: var(--pen-ink);
+    font-family: var(--pen-font-serif); line-height: 1.5;
+  }
+  .band { background: var(--pen-band); color: var(--pen-on-band); }
+  .band-inner { max-width: 60rem; margin: 0 auto; padding: 0.9rem 1.25rem; display: flex; align-items: center; gap: 0.9rem; }
+  .band img { width: 3rem; height: 3rem; flex: none; }
+  .band p { margin: 0; line-height: 1.25; }
+  .band-name { font-weight: 800; font-size: 1.15rem; }
+  .band-sub { color: var(--pen-on-band-soft); font-size: 0.85rem; }
+
+  /* Content sits in the middle of the page, a little above true center. */
+  main {
+    flex: 1; width: 100%; max-width: 60rem; margin: 0 auto;
+    padding: 2rem 1.25rem 5rem; display: flex; align-items: center;
+  }
+  main > section { width: 100%; }
+  [hidden] { display: none !important; }
+  h1 { margin: 0; font-size: var(--pen-text-h1); line-height: 1.2; text-align: center; }
+  h1:focus { outline: none; }
+  .lede { margin: 0.75rem auto 0; max-width: 36rem; text-align: center; font-size: var(--pen-text-lede); }
+
+  /* Step 1: two equal cards. Same weight on purpose: neither is the default. */
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2.25rem; }
+  @media (max-width: 40rem) { .choices { grid-template-columns: 1fr; } }
+  .choice {
+    font: inherit; color: var(--pen-ink); text-align: left; cursor: pointer;
+    background: var(--pen-surface); border: 2px solid var(--pen-rule); border-left: 6px solid var(--pen-rule);
+    border-radius: 8px; padding: 1.75rem 1.5rem; min-height: 14rem;
+    display: flex; flex-direction: column; gap: 0.6rem;
+  }
+  .choice .big { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
+  .choice .small { font-size: 1rem; flex: 1; }
+  .choice .go {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700;
+    background: var(--pen-chrome); color: var(--pen-on-chrome); border-radius: 6px; padding: 0.7rem 1rem;
+  }
+  .choice:hover .go { background: var(--pen-hover-fill); color: var(--pen-on-hover-fill); }
+  .choice .go svg { width: 1.6rem; height: 1.6rem; flex: none; }
+  .define {
+    max-width: 40rem; margin: 2.25rem auto 0; text-align: center;
+    padding-top: 1.5rem; border-top: 1px solid var(--pen-rule-faint);
+  }
+  .define strong { font-weight: 800; }
+  :focus-visible { outline: 3px solid var(--pen-focus); outline-offset: 3px; }
+
+  .current { margin: 1.5rem 0 0; text-align: center; font-size: 0.9rem; }
+  .notice { margin: 1.5rem auto 0; max-width: 34rem; padding: 0.6rem 0.8rem; font-size: 0.9rem;
+    border: 2px solid var(--pen-rule); border-left-width: 10px; border-radius: 6px; }
+
+  /* Step 2: code */
+  .panel {
+    max-width: 32rem; margin: 0 auto; background: var(--pen-surface);
+    border: 2px solid var(--pen-rule); border-left: 6px solid var(--pen-rule);
+    border-radius: 8px; padding: 2rem 1.75rem; display: grid; gap: 1.1rem;
+  }
+  .panel h1 { margin: 0; text-align: left; font-size: var(--pen-text-h2); }
+  .panel p { margin: 0; }
+  label { display: block; font-weight: 800; font-size: 1.1rem; margin-bottom: 0.5rem; }
+  input[type=text] {
+    width: 100%; font: inherit; font-size: 1.4rem; font-weight: 700; letter-spacing: 0.06em;
+    padding: 0.7rem 0.85rem; background: var(--pen-surface); color: var(--pen-ink);
+    border: 2px solid var(--pen-rule); border-radius: 6px;
+  }
+  input[aria-invalid=true] { border-width: 4px; }
+  .err {
+    margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; font-size: var(--pen-text-sm); font-weight: 700;
+    border: 2px solid var(--pen-rule); border-left-width: 10px; border-radius: 6px;
+  }
+  .btn {
+    font: inherit; font-weight: 700; font-size: 1.15rem; cursor: pointer; width: 100%;
+    padding: 0.8rem 1rem; border-radius: 6px; border: 2px solid var(--pen-chrome);
+    background: var(--pen-chrome); color: var(--pen-on-chrome);
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  }
+  .btn:hover, .btn:focus-visible {
+    background: var(--pen-hover-fill); color: var(--pen-on-hover-fill);
+    border-color: var(--pen-hover-edge); text-decoration: underline;
+  }
+  .btn svg { width: 1.6rem; height: 1.6rem; flex: none; }
+  .links { display: flex; justify-content: space-between; gap: 0.75rem 1.5rem; flex-wrap: wrap; font-size: var(--pen-text-sm); margin: 0; }
+  a, .linkbtn { color: var(--pen-link); text-underline-offset: 0.2em; }
+  a:hover, .linkbtn:hover { color: var(--pen-link-hover); }
+  .linkbtn { font: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="band"><div class="band-inner">
+  <img src="assets/brand/pen-badge-reversed.svg" alt="" width="48" height="48">
+  <p><span class="band-name">PEN</span><br><span class="band-sub">Participation Equity Navigator · An initiative of ADA-PARC</span></p>
+</div></div>
+
+<main>
+  <!-- Step 1 -->
+  <section id="v-choose" aria-labelledby="h-choose">
+    <h1 id="h-choose" tabindex="-1">Welcome to PEN</h1>
+    <p class="lede">Self-paced training on how to use the ADA-PARC data resource. Which of the below describes you?</p>
+    <div class="choices">
+      <button class="choice" type="button" id="b-nav">
+        <span class="big">I’m a PEN navigator</span>
+        <span class="small">I have a navigator code. The PEN team will record additional check-ins.</span>
+        <span class="go">Enter my code <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+      <button class="choice" type="button" id="b-pub">
+        <span class="big">I’m a public visitor</span>
+        <span class="small">No code needed. Your progress is saved on this device only.</span>
+        <span class="go">Start the training <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+    </div>
+    <p class="define"><strong>What is a navigator?</strong> A navigator is someone the PEN team has given a personal code. Navigators check in after each module so the team can see how the training is going.</p>
+    <p class="current" id="current" hidden>
+      <span id="current-text"></span>
+      <button class="linkbtn" type="button" id="reset">Start over</button>
+    </p>
+    <p class="notice" id="exited" role="status" hidden>You have exited navigator mode in this browser. Your saved progress here was cleared.</p>
+    <p class="notice" id="nostore" role="status" hidden>Your browser is not saving choices, so you may be asked again on the next page.</p>
+  </section>
+
+  <!-- Step 2: navigator code -->
+  <section id="v-code" hidden>
+    <div class="panel">
+      <h1 id="h-code" tabindex="-1">Enter your navigator code</h1>
+      <p>Your code is in the email from the PEN team. It lets us record your progress and check-ins.</p>
+      <form id="navform" novalidate>
+        <label for="code">Navigator code</label>
+        <input type="text" id="code" name="code" autocomplete="off" autocapitalize="characters"
+               spellcheck="false" aria-describedby="code-err">
+        <p class="err" id="code-err" role="alert" hidden></p>
+        <p style="margin-top:1.1rem"><button class="btn" type="submit"><span>Continue as a navigator</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></p>
+      </form>
+      <p class="links">
+        <button class="linkbtn" type="button" id="back">Back</button>
+        <a href="mailto:hammel@uic.edu?subject=PEN%20navigator%20link">Lost your code? Email the PEN team</a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var NAV_KEY = "pen:nav:v1", GATE_KEY = "pen:gate:v1";
+
+  var DAMM = [
+    [0,3,1,7,5,9,8,6,4,2],[7,0,9,2,1,5,4,8,6,3],[4,2,0,6,8,7,1,3,5,9],
+    [1,7,5,0,9,8,3,4,2,6],[6,1,2,3,0,4,5,9,7,8],[3,6,7,4,2,0,9,5,8,1],
+    [5,8,6,9,7,2,0,1,3,4],[8,9,4,5,3,6,2,0,1,7],[9,4,3,8,6,1,7,2,0,5],
+    [2,5,8,1,4,3,6,7,9,0]];
+  function damm(d) { var i = 0; for (var k = 0; k < d.length; k++) i = DAMM[i][+d.charAt(k)]; return i; }
+  // Same rule as assets/navigator-init.html.
+  function normalize(raw) {
+    var s = String(raw || "").toUpperCase().replace(/\s/g, "").replace(/[‐-―−]/g, "-");
+    var m = /^N-?(\d{3})-?(\d)$/.exec(s);
+    if (!m || damm(m[1] + m[2]) !== 0) return null;
+    return "N-" + m[1] + "-" + m[2];
+  }
+
+  function get(k) { try { return JSON.parse(window.localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function put(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function del(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  function storageWorks() {
+    try { window.localStorage.setItem("pen:gate:test", "1"); window.localStorage.removeItem("pen:gate:test"); return true; }
+    catch (e) { return false; }
+  }
+
+  // Where to go afterwards: the page the visitor asked for, if it is on this
+  // site and is not the gate itself, otherwise the home page.
+  function destination() {
+    var fallback = "index.html";
+    try {
+      var n = new URLSearchParams(location.search).get("next");
+      if (!n) return fallback;
+      var u = new URL(n, location.href);
+      if (u.origin !== location.origin || /\/start\.html$/.test(u.pathname)) return fallback;
+      return u.pathname + u.search + u.hash;
+    } catch (e) { return fallback; }
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $("code"), err = $("code-err");
+
+  // --- Current choice, with a way to start over -----------------------
+  function paintCurrent() {
+    var nav = get(NAV_KEY), gate = get(GATE_KEY);
+    var code = nav && typeof nav.code === "string" ? normalize(nav.code) : null;
+    var text = code ? "You are in navigator mode as " + code + "."
+             : gate && gate.choice === "public" ? "You are in public view." : "";
+    $("current-text").textContent = text;
+    $("current").hidden = !text;
+  }
+  $("reset").addEventListener("click", function () {
+    del(NAV_KEY); del(GATE_KEY); paintCurrent(); $("h-choose").focus();
+  });
+  if (!storageWorks()) $("nostore").hidden = false;
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.has("exited")) {
+      $("exited").hidden = false;
+      q.delete("exited");
+      history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+    }
+  } catch (e) {}
+  paintCurrent();
+
+  // --- Views, switched by hash so Back works ----------------------------
+  function route(moveFocus) {
+    var code = location.hash === "#navigator";
+    $("v-choose").hidden = code; $("v-code").hidden = !code;
+    document.title = code ? "Navigator code · PEN" : "Welcome to PEN";
+    if (moveFocus) (code ? input : $("h-choose")).focus();
+  }
+  window.addEventListener("hashchange", function () { route(true); });
+  route(false);
+
+  $("b-nav").addEventListener("click", function () { location.hash = "navigator"; });
+  $("back").addEventListener("click", function () {
+    location.hash = "";
+    // Drop the empty "#" that setting the hash to "" leaves in the address.
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  });
+
+  // --- Public: remember it, clear any navigator code, go in -----------------
+  $("b-pub").addEventListener("click", function () {
+    del(NAV_KEY);
+    put(GATE_KEY, { choice: "public", since: new Date().toISOString() });
+    location.assign(destination());
+  });
+
+  // --- Navigator: check the code, remember it, go in -----------------------
+  $("navform").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var c = normalize(input.value);
+    if (!c) {
+      input.setAttribute("aria-invalid", "true");
+      err.textContent = input.value.trim()
+        ? "That code does not look right. Check it against your PEN email, or email the PEN team."
+        : "Enter your navigator code to continue.";
+      err.hidden = false; input.focus();
+      return;
+    }
+    put(NAV_KEY, { code: c, since: new Date().toISOString() });
+    del(GATE_KEY);
+    location.assign(destination());
+  });
+  input.addEventListener("input", function () { input.removeAttribute("aria-invalid"); err.hidden = true; });
+})();
+</script>
+</body>
+</html>

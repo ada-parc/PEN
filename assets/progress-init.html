@@ -83,8 +83,8 @@
   // Every unit ends with a "Finished this unit?" box and one button. The
   // visitor marks the unit complete themselves, once they have watched its
   // video(s) or read the transcript; nothing completes on its own, and a
-  // completed unit cannot be un-marked. When a video ends, the page scrolls
-  // to the button. Saved as state[id] = { done, at, via: "button" }. Units
+  // completed unit cannot be un-marked. When a video ends, an end card appears
+  // in the player (see "End of a video" below). Saved as state[id] = { done, at, via: "button" }. Units
   // completed by the earlier automatic rule ({ via: "video" | "transcript" })
   // stay complete.
   var repaintUnit = null;
@@ -95,12 +95,10 @@
     var id = box.getAttribute("data-unit");
     var title = box.getAttribute("data-unit-title") || id;
     var todo = box.querySelector("[data-pen-todo]");
-    var todoText = box.querySelector("[data-pen-todo-text]");
     var btn = box.querySelector("[data-pen-complete]");
     var doneBox = box.querySelector("[data-pen-done]");
     var doneLabel = box.querySelector("[data-pen-done-label]");
     var videos = document.querySelectorAll("video[data-pen-part]");
-    var total = videos.length;
 
     // "Up next", inside the completed box. On a module's last unit it says
     // when the module or the whole series is finished, and points at the
@@ -130,12 +128,6 @@
       }
     }
 
-    todoText.textContent = total > 1
-      ? "Once you have watched all " + total + " videos or read their transcripts, mark the unit complete."
-      : total === 1
-        ? "Once you have watched the video or read the transcript, mark the unit complete."
-        : "Once you have worked through this unit, mark it complete.";
-
     function paint() {
       var state = read();
       var done = isDone(state, id);
@@ -151,6 +143,7 @@
       state[id] = { done: true, at: new Date().toISOString(), via: "button" };
       var saved = write(state);
       paint();
+      hideAllEndCards();
       // The button just pressed is gone; put focus on what replaced it.
       doneLabel.focus();
       if (!saved) {
@@ -161,20 +154,103 @@
       syncRecords(true);
     }
 
-    // A video reached its end: bring the button into view (and focus it),
-    // without completing anything.
-    function showButton() {
-      if (isDone(read(), id)) return;
-      var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (document.fullscreenElement && document.exitFullscreen) { try { document.exitFullscreen(); } catch (e) {} }
-      box.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
-      btn.focus({ preventScroll: true });
+    // --- End of a video -------------------------------------------------
+    // Each player has an end card (built in R/build_modules.R). On the unit's
+    // last (or only) video it offers "Mark complete"; on an earlier part of a
+    // several-video unit it says which part ended and offers the next one,
+    // and never offers to complete. Nothing is completed on its own. When a
+    // video ends: leave fullscreen (so the card can be seen), show the card,
+    // make the video inert so Tab cannot land on the controls under it, and
+    // move focus to the card's first button, which is how a screen reader
+    // user hears it ("End of the video, group, Mark complete, button").
+    // Escape, Watch again and playing the video all put things back. If the
+    // player is out of view it is only nudged in, and only as far as needed.
+    var cards = [];
+    Array.prototype.forEach.call(videos, function (video) {
+      var embed = video.parentNode;
+      var card = embed && embed.querySelector("[data-pen-end]");
+      if (card) cards.push({ video: video, card: card });
+    });
+
+    function still() {
+      return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+    function leaveFullscreen(video) {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+        else if (video.webkitDisplayingFullscreen && video.webkitExitFullscreen) video.webkitExitFullscreen();
+      } catch (e) {}
+    }
+    function nudgeIntoView(el) {
+      var r = el.getBoundingClientRect();
+      if (r.top >= 0 && r.bottom <= (window.innerHeight || document.documentElement.clientHeight)) return;
+      el.scrollIntoView({ behavior: still() ? "instant" : "smooth", block: "nearest" });
+    }
+    function showEndCard(item) {
+      var card = item.card;
+      if (card.getAttribute("data-end") === "complete" && isDone(read(), id)) return;
+      leaveFullscreen(item.video);
+      card.hidden = false;
+      item.video.inert = true;
+      var first = card.querySelector("[data-pen-end-primary]");
+      if (first) first.focus({ preventScroll: true });
+      // Bring the card into view; on the last video, include the completion card under it.
+      nudgeIntoView(card.getAttribute("data-end") === "complete" ? box : card.parentNode);
+    }
+    function hideEndCard(item) {
+      if (item.card.hidden) return false;
+      item.card.hidden = true;
+      item.video.inert = false;
+      return true;
+    }
+    function hideAllEndCards() {
+      cards.forEach(hideEndCard);
     }
 
-    btn.addEventListener("click", complete);
-    Array.prototype.forEach.call(videos, function (video) {
-      video.addEventListener("ended", showButton);
+    cards.forEach(function (item) {
+      var video = item.video, card = item.card;
+      video.addEventListener("ended", function () { showEndCard(item); });
+      // Playing or scrubbing again (e.g. a restored page) clears the card.
+      video.addEventListener("play", function () { hideEndCard(item); });
+      video.addEventListener("seeking", function () { hideEndCard(item); });
+
+      var again = card.querySelector("[data-pen-end-replay]");
+      if (again) again.addEventListener("click", function () {
+        hideEndCard(item);
+        try { video.currentTime = 0; } catch (e) {}
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+        video.focus({ preventScroll: true });
+      });
+
+      var done = card.querySelector("[data-pen-end-complete]");
+      if (done) done.addEventListener("click", complete);
+
+      // Next part: bring that part into view and put focus on its player.
+      // It does not start playing; the reader presses play.
+      var next = card.querySelector("[data-pen-end-next]");
+      if (next) next.addEventListener("click", function () {
+        var n = card.getAttribute("data-next-part");
+        var target = document.querySelector('video[data-pen-part="' + n + '"]');
+        var heading = document.getElementById("part-" + n);
+        hideEndCard(item);
+        // Focus first, then scroll: moving focus after a smooth scroll starts
+        // can cancel it.
+        if (target) target.focus({ preventScroll: true });
+        if (heading) heading.scrollIntoView({ behavior: still() ? "instant" : "smooth", block: "start" });
+      });
+
+      // Escape puts the video back and returns focus to it.
+      card.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" || e.key === "Esc") {
+          e.preventDefault();
+          hideEndCard(item);
+          video.focus({ preventScroll: true });
+        }
+      });
     });
+
+    btn.addEventListener("click", complete);
 
     repaintUnit = paint;
     paint();

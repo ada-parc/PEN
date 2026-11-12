@@ -197,12 +197,12 @@ build_resource_button <- function(kind, path, title) {
   svg <- sprintf(paste0("<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\">",
                         "<path d=\"%s\" stroke=\"currentColor\" stroke-width=\"2.5\" ",
                         "stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"), icon)
-  # Until real transcripts are supplied, the button opens a shared placeholder.
-  if (kind == "transcript" && !is_set(path)) path <- "assets/transcripts/sample-transcript.html"
   if (is_set(path)) {
     extra <- if (kind == "slides") " download" else " target=\"_blank\" rel=\"noopener\""
-    sprintf("<a class=\"unit-resource\" href=\"../%s\"%s>%s<span>%s</span></a>",
-            path, extra, svg, label)
+    hint <- if (kind == "slides") "" else
+      sprintf("<span class=\"visually-hidden\"> for %s (opens in a new tab)</span>", html_esc(title))
+    sprintf("<a class=\"unit-resource\" href=\"../%s\"%s>%s<span>%s%s</span></a>",
+            url_path(path), extra, svg, label, hint)
   } else {
     sprintf(paste0("<span class=\"unit-resource is-unavailable\" role=\"link\" aria-disabled=\"true\">",
                    "%s<span>%s<span class=\"visually-hidden\"> for %s</span></span><span class=\"unit-resource-state\">Not available yet</span></span>"),
@@ -229,7 +229,37 @@ parse_duration <- function(d) {
 # which breaks their flex layout.
 url_path <- function(p) gsub(" ", "%20", html_esc(p), fixed = TRUE)
 
-build_player <- function(video, title, duration = NULL, captions = NULL, part = 1) {
+# The end card sits inside the player and is shown by assets/progress-init.html
+# when this video ends. `end` is "complete" (the unit's last or only video:
+# offers "Mark complete") or "next" (an earlier part of a several-video unit:
+# says which part ended and offers the next one; it never offers to complete).
+# `with_card` marks a player that has the completion card under it (class
+# has-card), so the gap between them is set in one place.
+build_end_card <- function(part, n, title, end, next_title = NULL) {
+  tid <- sprintf("video-end-title-%d", part)
+  if (identical(end, "next")) {
+    sprintf(paste0(
+      "<div class=\"video-end\" data-pen-end data-end=\"next\" data-next-part=\"%d\" role=\"group\" aria-labelledby=\"%s\" hidden>\n",
+      "<p class=\"video-end-title\" id=\"%s\">End of part %d of %d</p>\n",
+      "<div class=\"video-end-actions\">\n",
+      "<button type=\"button\" class=\"video-end-btn\" data-pen-end-primary data-pen-end-next>Watch part %d<span class=\"visually-hidden\">: %s</span></button>\n",
+      "<button type=\"button\" class=\"video-end-btn is-quiet\" data-pen-end-replay>Watch again</button>\n",
+      "</div>\n</div>\n"),
+      part + 1L, tid, tid, as.integer(part), as.integer(n), part + 1L, html_esc(next_title %||% ""))
+  } else {
+    sprintf(paste0(
+      "<div class=\"video-end\" data-pen-end data-end=\"complete\" role=\"group\" aria-labelledby=\"%s\" hidden>\n",
+      "<p class=\"video-end-title\" id=\"%s\">End of the video</p>\n",
+      "<div class=\"video-end-actions\">\n",
+      "<button type=\"button\" class=\"video-end-btn\" data-pen-end-primary data-pen-end-complete>Mark complete</button>\n",
+      "<button type=\"button\" class=\"video-end-btn is-quiet\" data-pen-end-replay>Watch again</button>\n",
+      "</div>\n</div>\n"),
+      tid, tid)
+  }
+}
+
+build_player <- function(video, title, duration = NULL, captions = NULL, part = 1,
+                         end = "complete", n = 1, next_title = NULL, with_card = FALSE) {
   dur <- parse_duration(duration)
   poster <- paste0(
     "<div class=\"video-poster is-hidden\" data-pen-poster aria-hidden=\"true\">\n",
@@ -244,31 +274,122 @@ build_player <- function(video, title, duration = NULL, captions = NULL, part = 
   } else ""
   sprintf(
     paste0(
-      "<div class=\"video-embed has-video\">\n",
+      "<div class=\"video-embed has-video%s\">\n",
       "<video controls preload=\"metadata\" playsinline data-pen-part=\"%d\" aria-label=\"%s\">\n",
       "<source src=\"../%s\" type=\"video/mp4\">\n%s",
       "<p>Your browser cannot play this video. ",
       "<a href=\"../%s\">Download it instead</a>.</p>\n",
-      "</video>\n%s</div>"
+      "</video>\n%s%s</div>"
     ),
-    as.integer(part), label, url_path(video), track, url_path(video), poster
+    if (with_card) " has-card" else "",
+    as.integer(part), label, url_path(video), track, url_path(video), poster,
+    build_end_card(part, n, title, end, next_title)
   )
 }
 
 # Transcript text file (paragraphs separated by blank lines) -> a native
 # <details> in the Help page's .faq-list pattern, so the full text is on the
 # page, below its player, without making the page long.
-build_transcript <- function(path, title) {
+# Read a transcript .txt into trimmed, single-line paragraphs.
+read_transcript_paras <- function(path) {
   full <- file.path(repo_root, path)
   if (!file.exists(full)) stop("Transcript file not found: ", path)
   txt <- paste(readLines(full, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
-  paras <- Filter(nzchar, trimws(strsplit(txt, "\n[ \t]*\n")[[1]]))
-  sprintf(paste0(
-    "<div class=\"faq-list unit-transcript\">\n<details>\n",
-    "<summary>Transcript<span class=\"visually-hidden\"> for %s</span></summary>\n%s\n",
-    "</details>\n</div>"),
-    html_esc(title),
-    paste(sprintf("<p>%s</p>", html_esc(vapply(paras, oneline, character(1)))), collapse = "\n"))
+  vapply(Filter(nzchar, trimws(strsplit(txt, "\n[ \t]*\n")[[1]])), oneline, character(1))
+}
+
+# A clean, standalone page for one transcript, opened in a new tab from the
+# unit page: no site navigation, just the title, a way back, and the text.
+# It runs display-init.html and display-settings.html, so the reader's theme,
+# text size, font and spacing carry over and can be changed here, plus a line
+# length choice only this page offers (data-pen-measure-ui). Written to
+# assets/transcripts/ and published with the site. Returns the page's path from
+# the repo root.
+#
+# Structure: a banner band; <main> holding the title, a tools nav and the
+# transcript <article> (white reading panel); a footer repeating the tools.
+# "Back" is a real link to the unit. A script then offers to close the tab
+# instead when this page is a tab of its own, and falls back to the link.
+write_transcript_page <- function(path, title, unit_title, back_href) {
+  slug <- sub("\\.txt$", "", basename(path))
+  out <- file.path("assets", "transcripts", paste0(slug, ".html"))
+  paras <- read_transcript_paras(path)
+  strip_comment <- function(f) {
+    x <- paste(readLines(file.path(repo_root, "assets", f), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    sub("^(?s)<!--.*?-->\\s*", "", x, perl = TRUE)
+  }
+  init <- strip_comment("display-init.html")
+  panel <- strip_comment("display-settings.html")
+
+  # A unit made of one video has the same name as its video: say it once.
+  part_of <- if (!identical(tolower(trimws(unit_title)), tolower(trimws(title))))
+    sprintf("<p class=\"tp-eyebrow\">Part of the unit %s</p>\n", html_esc(unit_title)) else ""
+
+  icon <- function(d) paste0("<svg class=\"tp-ic\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">",
+                             "<path d=\"", d, "\" stroke=\"currentColor\" stroke-width=\"2.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>")
+  i_back  <- icon("M19 12H5M11 6l-6 6 6 6")
+  i_down  <- icon("M12 4v11M7 11l5 5 5-5M5 20h14")
+  i_print <- icon("M7 9V4h10v5M7 17H5v-6h14v6h-2M7 14h10v6H7z")
+  back <- paste0("<a class=\"tp-btn tp-primary\" href=\"", back_href, "\" data-tp-back>", i_back,
+                 "<span data-tp-back-label>Back to the unit</span></a>\n")
+  down <- paste0("<a class=\"tp-btn\" href=\"../../", url_path(path), "\" download>", i_down,
+                 "<span>Download as text (.txt)</span></a>\n")
+  prnt <- paste0("<button type=\"button\" class=\"tp-btn\" data-tp-print>", i_print, "<span>Print</span></button>\n")
+
+  page <- paste0(
+    "<!doctype html>\n<html lang=\"en\" data-pen-measure-ui>\n<head>\n",
+    "<!-- GENERATED FILE. Do not edit by hand.\n     Source: ", path, " + R/build_modules.R -->\n",
+    "<meta charset=\"utf-8\">\n",
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n",
+    "<title>Transcript: ", html_esc(title), " | PEN</title>\n",
+    "<link rel=\"icon\" href=\"../brand/pen-favicon.svg\" type=\"image/svg+xml\">\n",
+    "<link rel=\"stylesheet\" href=\"../tokens.css\">\n",
+    "<link rel=\"stylesheet\" href=\"transcript-page.css\">\n",
+    init, "\n</head>\n<body>\n",
+    "<a class=\"skip\" href=\"#transcript\">Skip to the transcript</a>\n",
+    "<header class=\"tp-band\"><div class=\"tp-wrap tp-band-in\">\n",
+    "<img src=\"../brand/pen-badge-reversed.svg\" alt=\"\" width=\"42\" height=\"42\">\n",
+    "<p><span class=\"tp-band-name\">PEN transcript</span><br><span class=\"tp-band-sub\">Participation Equity Navigator</span></p>\n",
+    "</div></header>\n",
+    "<main id=\"main\">\n<div class=\"tp-wrap\">\n",
+    "<div class=\"tp-head\">\n", part_of,
+    "<h1 id=\"tp-title\"><span class=\"visually-hidden\">Transcript: </span>", html_esc(title), "</h1>\n</div>\n",
+    "<nav class=\"tp-tools\" aria-label=\"Transcript tools\">\n", back, down, prnt, "</nav>\n",
+    "<article class=\"tp-read\" id=\"transcript\" tabindex=\"-1\" aria-labelledby=\"tp-title\">\n",
+    paste(sprintf("<p>%s</p>", html_esc(paras)), collapse = "\n"), "\n",
+    "</article>\n</div>\n</main>\n",
+    "<footer class=\"tp-foot\"><div class=\"tp-wrap\">\n",
+    "<nav class=\"tp-tools\" aria-label=\"Transcript tools, end of page\">\n", back, down, prnt,
+    "<a class=\"tp-totop\" href=\"#top\" data-tp-top>Back to top</a>\n</nav>\n",
+    "<p class=\"tp-printsrc\">From PEN, the ADA-PARC training companion. Unit: ", html_esc(unit_title), ". Video: ", html_esc(title), ".</p>\n",
+    "</div></footer>\n",
+    panel, "\n",
+    "<script>\n(function () {\n  \"use strict\";\n",
+    "  // Print.\n",
+    "  [].forEach.call(document.querySelectorAll('[data-tp-print]'), function (b) {\n",
+    "    b.addEventListener('click', function () { window.print(); });\n  });\n",
+    "  // Back to top moves focus too, so keyboard and screen reader users start at the top.\n",
+    "  [].forEach.call(document.querySelectorAll('[data-tp-top]'), function (a) {\n",
+    "    a.addEventListener('click', function (e) {\n      e.preventDefault();\n",
+    "      window.scrollTo(0, 0);\n      var h = document.getElementById('tp-title');\n",
+    "      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }\n    });\n  });\n",
+    "  // Back. This page opens in a tab of its own (history of one), so the tidy\n",
+    "  // way back is to close it, which returns the reader to the unit tab they\n",
+    "  // left. If the browser will not close it, go to the unit instead. A page\n",
+    "  // opened any other way keeps the plain link.\n",
+    "  var canClose = window.history.length <= 1;\n",
+    "  [].forEach.call(document.querySelectorAll('[data-tp-back]'), function (a) {\n",
+    "    if (!canClose) return;\n",
+    "    var label = a.querySelector('[data-tp-back-label]');\n",
+    "    if (label) label.textContent = 'Close and return to the unit';\n",
+    "    a.addEventListener('click', function (e) {\n      e.preventDefault();\n",
+    "      try { window.close(); } catch (err) {}\n",
+    "      window.setTimeout(function () { window.location.href = a.href; }, 300);\n    });\n  });\n",
+    "})();\n</script>\n",
+    "</body>\n</html>\n")
+  dir.create(dirname(file.path(repo_root, out)), showWarnings = FALSE, recursive = TRUE)
+  write_if_changed(file.path(repo_root, out), page)
+  out
 }
 
 # A unit made of several videos (units are one idea, even when it took more
@@ -282,7 +403,44 @@ duration_secs <- function(d) {
   p[1] * 60 + p[2]
 }
 
-build_videos <- function(videos) {
+# "Finished this unit?" card. It sits just under the unit's last (or only)
+# player, with a small gap so it reads as the unit's, not the video's, and names
+# the unit. The visitor marks the unit complete themselves; nothing completes on
+# its own. assets/progress-init.html fills in and swaps its two states.
+build_complete <- function(id, unit_title, after, letter = "") {
+  attr_esc <- function(x) gsub("\"", "&quot;", html_esc(x), fixed = TRUE)
+  paste0(
+    "<section class=\"unit-complete\"\n",
+    "   data-pen-progress\n   data-unit=\"", id, "\"\n   data-unit-title=\"", attr_esc(unit_title), "\"\n",
+    "   data-state=\"todo\"\n   aria-labelledby=\"unit-complete-title\">\n",
+    "<div class=\"unit-complete-todo\" data-pen-todo>\n",
+    if (nzchar(letter)) paste0("<p class=\"unit-complete-eyebrow\">Unit ", letter, ": ", html_esc(unit_title), "</p>\n") else "",
+    "<h2 class=\"unit-complete-title\" id=\"unit-complete-title\">Finished this unit?</h2>\n",
+    "<button type=\"button\" class=\"unit-complete-btn\" data-pen-complete>Mark complete</button>\n",
+    "</div>\n",
+    "<div class=\"unit-complete-done is-hidden\" data-pen-done>\n",
+    "<p class=\"unit-complete-label\" tabindex=\"-1\" data-pen-done-label><span aria-hidden=\"true\">&#10003;</span> Unit complete</p>\n",
+    after, "\n",
+    "</div>\n</section>\n")
+}
+
+# The row under a player: the transcript button on the left (opens the clean
+# transcript page in a new tab) and, on the unit's last video, the slides
+# button on the right.
+build_part_actions <- function(v, unit_title, unit_page, k, n, slides_btn = NULL) {
+  tbtn <- if (is_set(v$transcript)) {
+    page <- write_transcript_page(v$transcript, v$title, unit_title,
+                                  sprintf("../../modules/%s%s", unit_page, if (n > 1) sprintf("#part-%d", k) else ""))
+    build_resource_button("transcript", page, v$title)
+  } else NULL
+  if (is.null(tbtn) && is.null(slides_btn)) return("")
+  paste0("<div class=\"unit-actions\">\n",
+         if (!is.null(tbtn)) tbtn else "", "\n",
+         if (!is.null(slides_btn)) paste0("<span class=\"unit-actions-end\">", slides_btn, "</span>\n") else "",
+         "</div>\n")
+}
+
+build_videos <- function(videos, unit_title = "", unit_page = "", slides_btn = NULL, complete_html = "") {
   n <- length(videos)
   secs <- vapply(videos, function(v) duration_secs(v$duration), numeric(1))
   total <- if (!anyNA(secs)) {
@@ -311,8 +469,12 @@ build_videos <- function(videos) {
       if (n > 1) sprintf(" aria-labelledby=\"part-%d\"", k) else "", ">\n",
       if (n > 1) sprintf("<h2 class=\"unit-part-title\" id=\"part-%d\"><span class=\"unit-part-count\">Part %d of %d</span> %s</h2>\n",
                          k, k, n, html_esc(v$title)) else "",
-      build_player(v$video, v$title, v$duration, v$captions, part = k), "\n",
-      if (is_set(v$transcript)) paste0(build_transcript(v$transcript, v$title), "\n") else "",
+      build_player(v$video, v$title, v$duration, v$captions, part = k,
+                   end = if (k == n) "complete" else "next", n = n,
+                   next_title = if (k < n) videos[[k + 1]]$title else NULL,
+                   with_card = (k == n && nzchar(complete_html))), "\n",
+      if (k == n) complete_html else "",
+      build_part_actions(v, unit_title, unit_page, k, n, if (k == n) slides_btn else NULL),
       "</section>")
   }, character(1))
   paste0("```{=html}\n", nav, paste(parts, collapse = "\n"), "\n```")
@@ -320,15 +482,18 @@ build_videos <- function(videos) {
 
 # The video slot on a unit page. A unit with no `video`/`videos` yet gets an
 # empty placeholder frame.
-build_media <- function(video = NULL, title = "", duration = NULL, videos = NULL) {
-  if (length(videos) > 0) return(build_videos(videos))
+build_media <- function(video = NULL, title = "", duration = NULL, videos = NULL, unit_page = "", slides_btn = NULL,
+                        complete_html = "") {
+  if (length(videos) > 0) return(build_videos(videos, title, unit_page, slides_btn, complete_html))
   if (!is.null(video) && !identical(video, "TBD")) {
     # Self-hosted video: native HTML5 player (keyboard accessible, no
     # third-party script). No captions or transcript here; a unit with
     # either uses `videos:` instead (even for one video).
-    return(paste0("```{=html}\n", build_player(video, title, duration), "\n```"))
+    return(paste0("```{=html}\n", build_player(video, title, duration, with_card = nzchar(complete_html)), "\n",
+                  complete_html, "```"))
   }
-  "<div class=\"video-embed is-placeholder\"></div>"
+  # No video yet: the placeholder frame, then the card.
+  paste0("```{=html}\n<div class=\"video-embed is-placeholder\"></div>\n", complete_html, "```")
 }
 
 # List of unit rows for the module landing page. Same tracker-list row shape
@@ -524,19 +689,21 @@ for (i in seq_len(n)) {
     # Units whose videos carry their own on-page transcripts (below each
     # player) drop the "Read transcript" button: it would only point at a
     # placeholder.
-    inline_transcripts <- any(vapply(u$videos %||% list(), function(v) is_set(v$transcript), logical(1)))
-
-    # Modules flagged `no_slides` (each unit is a live demo of the ADA-PARC
-    # site) get no slides button or landing-page section. The resource row
-    # sits under the "Mark unit complete" box and is left out entirely when
-    # it would be empty.
+    inline_actions <- length(u$videos %||% list()) > 0
     no_slides <- isTRUE(mod$no_slides)
-    resource_btns <- c(
-      if (no_slides) NULL else build_resource_button("slides", u$slides, oneline(u$title)),
-      if (inline_transcripts) NULL else build_resource_button("transcript", u$transcript, oneline(u$title))
+    slides_btn <- if (no_slides) NULL else build_resource_button("slides", u$slides, oneline(u$title))
+    # Units built from `videos:` carry transcript and slides buttons in a row
+    # under the player; others keep them in the row under the completion box.
+    resource_btns <- if (inline_actions) NULL else c(
+      slides_btn,
+      build_resource_button("transcript", u$transcript, oneline(u$title))
     )
     progress_control <- if (length(resource_btns) == 0) "" else
-      paste0("<div class=\"progress-control\">\n", paste(resource_btns, collapse = "\n"), "\n</div>")
+      paste0("```{=html}\n<div class=\"progress-control\">\n", paste(resource_btns, collapse = "\n"), "\n</div>\n```")
+    # The completion card is built here and placed by build_media(), under
+    # the last player.
+    complete_html <- build_complete(paste0(mid, "-", uid), oneline(u$title %||% sprintf("Unit %s", uid)),
+                                    after, letter = unit_letter(j))
 
     upage <- fill(unit_tpl, list(
       ID           = paste0(mid, "-", uid),
@@ -545,10 +712,11 @@ for (i in seq_len(n)) {
       UNIT_NUMBER  = as.integer(j),
       UNIT_TOTAL   = as.integer(m),
       UNIT_TITLE   = oneline(u$title %||% sprintf("Unit %s", uid)),
-      MEDIA        = build_media(u$video, u$title, u$duration, u$videos),
+      MEDIA        = build_media(u$video, u$title, u$duration, u$videos,
+                                  sprintf("module-%s-unit-%s.html", mid, uid),
+                                  if (inline_actions) slides_btn else NULL, complete_html),
       PROGRESS_CONTROL = progress_control,
       BREADCRUMB   = build_breadcrumb(ucrumbs),
-      AFTER_COMPLETE = after,
       PAGER        = build_pager("Unit navigation", uprev, unext)
     ))
     uheader <- paste0(

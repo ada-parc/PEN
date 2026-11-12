@@ -1909,6 +1909,19 @@ body {
   .unit-transcript details > p { max-width: 70ch; margin: 0 0 1rem; }
 }
 
+// Links under a transcript disclosure: open it clean in a new tab, or
+// download the text. Visible whether the disclosure is open or closed.
+.unit-transcript .transcript-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0.25rem 0 0;
+  font-size: var(--pen-text-sm);
+  font-weight: 700;
+
+  a { text-decoration: underline; text-underline-offset: 0.2em; }
+}
+
 // Module 4 Resource Padlet. A board, not a video: it scrolls internally, so
 // it gets a tall fixed height instead of 16:9. The link below it is the
 // keyboard/screen-reader-friendly path to the full Padlet.
@@ -1998,25 +2011,39 @@ body {
 
 // "Finished this unit?" on every unit page (assets/progress-init.html). The
 // visitor marks the unit complete themselves; nothing completes on its own.
-// Brick is the accent for your own progress: the button and, once done, the
-// box's border and "Unit complete". The "Up next" link sits inside the
-// completed box. Navigator check-ins are navy instead (checkin-init.html),
-// so the two never look alike.
+// A card just under the unit's last (or only) player, close enough that the
+// button is on screen with the video, but with a small gap of its own so it
+// reads as the unit's, not the video's, and it names the unit. The brick left
+// rail is the site's "this is about your progress" cue; brick is also the
+// button and, once done, the card's border and "Unit complete". The "Up next"
+// link sits inside the completed card. Navigator check-ins are navy instead
+// (checkin-init.html), so the two never look alike.
 .unit-complete {
-  max-width: 40rem;
-  margin: 2.5rem auto 1.5rem;
-  padding: 1.5rem 1.75rem;
+  margin: 1rem 0 1.5rem;
+  padding: 0.75rem 1rem 0.75rem 1.1rem;
   background: var(--pen-surface);
   border: 2px solid var(--pen-rule);
+  border-left: 6px solid var(--pen-accent);
   border-radius: 8px;
-  text-align: center;
 
-  .unit-complete-todo,
-  .unit-complete-done {
+  // Unit name and question on the left, the button on the right.
+  .unit-complete-todo {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 0.9rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.15rem 1.25rem;
+    &.is-hidden { display: none; }
+    .unit-complete-eyebrow { grid-column: 1; font-size: var(--pen-text-sm); overflow-wrap: anywhere; }
+    .unit-complete-title { grid-column: 1; }
+    .unit-complete-btn { grid-column: 2; grid-row: 1 / span 2; }
+  }
+  .unit-complete-done {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+    &.is-hidden { display: none; }
   }
   .unit-complete-title {
     margin: 0;
@@ -2025,7 +2052,7 @@ body {
     font-size: var(--pen-text-h3);
     line-height: 1.2;
   }
-  p { margin: 0; max-width: 32rem; }
+  p { margin: 0; }
 
   .unit-complete-btn {
     max-width: 100%;
@@ -2036,10 +2063,11 @@ body {
     background: var(--pen-accent);
     border: 2px solid var(--pen-accent);
     border-radius: 8px;
-    padding: 0.8rem 1.6rem;
+    padding: 0.55rem 1.4rem;
     min-height: 3rem;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
   .unit-complete-btn:hover,
   .unit-complete-btn:focus-visible {
@@ -2048,12 +2076,9 @@ body {
     color: var(--pen-on-chrome);
     text-decoration: underline;
     text-underline-offset: 0.2em;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 0 var(--pen-accent);
   }
-  .unit-complete-btn:active { transform: translateY(0); box-shadow: none; }
 
-  &[data-state="done"] { border-color: var(--pen-accent); border-width: 3px; }
+  &[data-state="done"] { border-color: var(--pen-accent); border-width: 3px; border-left-width: 6px; }
   .unit-complete-label {
     font-size: var(--pen-text-h3);
     font-weight: 700;
@@ -2063,23 +2088,122 @@ body {
     &:focus-visible { outline: 3px solid var(--pen-focus); outline-offset: 4px; }
   }
 
-  // "Up next", inside the completed box.
+  // "Up next", inside the completed card.
   .after-complete {
-    display: grid;
-    justify-items: center;
-    gap: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35rem 0.9rem;
+    min-width: 0;
+    .btn { margin: 0; }
   }
   .after-complete-label { font-weight: 600; }
 
-  // Phones at large text sizes: give the content the width the padding took.
+  // Narrow screens and large text: the button takes a full row.
   @media (max-width: 640px) {
-    padding: 1.25rem 1rem;
-    .unit-complete-btn { padding-inline: 1rem; }
+    padding: 0.75rem 0.9rem 0.9rem 1rem;
+    .unit-complete-todo { grid-template-columns: minmax(0, 1fr); }
+    .unit-complete-todo .unit-complete-btn { grid-column: 1; grid-row: auto; width: 100%; white-space: normal; margin-top: 0.4rem; }
+    .after-complete { justify-content: flex-start; }
+  }
+}
+
+// A player with the completion card under it: the card sets the gap (1rem).
+.video-embed.has-card,
+.unit-part .video-embed.has-card { margin-bottom: 0; }
+// When the script scrolls the card or player into view, leave room for the fixed
+// Display button at the bottom left.
+.unit-complete,
+.video-embed { scroll-margin-bottom: 5rem; }
+.unit-complete + .unit-actions { margin-top: 0.75rem; }
+
+// End card, shown inside the player when its video ends (assets/progress-init.html).
+// It covers the whole player, so the native controls under it are out of the way
+// (the script also makes the video inert while it is up). Dark field: white text,
+// and the one inverse button (white fill, navy text, Apricot on hover and focus),
+// the same pair as the Accessibility page's bands. Brick would not stand out
+// from the navy. Centred with margin:auto, not align-items, so a short player at
+// large text scrolls instead of clipping.
+.video-end {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  overflow: auto;
+  text-align: center;
+  background: var(--pen-navy);
+  color: var(--pen-white);
+
+  &[hidden] { display: none; }
+
+  .video-end-title {
+    margin: auto 0 0;
+    font-size: var(--pen-text-h3);
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .video-end-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 0 0 auto;
+  }
+  .video-end-btn {
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    min-height: 3rem;
+    padding: 0.55rem 1.4rem;
+    color: var(--pen-navy);
+    background: var(--pen-white);
+    border: 2px solid var(--pen-white);
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--pen-apricot);
+      border-color: var(--pen-apricot);
+      color: var(--pen-navy);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+    &:focus-visible { outline: 3px solid var(--pen-sky); outline-offset: 3px; }
+    &.is-quiet {
+      color: var(--pen-white);
+      background: transparent;
+      &:hover,
+      &:focus-visible { background: var(--pen-white); border-color: var(--pen-white); color: var(--pen-navy); }
+    }
+  }
+
+  @media (max-width: 640px) {
+    padding: 0.5rem 1rem;
+    gap: 0.5rem;
+    .video-end-title { font-size: var(--pen-text-lede); }
+    .video-end-btn { min-height: 44px; padding: 0.25rem 1rem; font-size: var(--pen-text-base); }
   }
 }
 
 // Slides (and, for units without an on-page transcript, a transcript
 // button) under the completion box.
+.unit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 1rem;
+  margin: 0.75rem 0 0;
+
+  > * { flex: 0 1 16rem; }
+  // Slides sit to the right of the transcript button.
+  .unit-actions-end { margin-left: auto; display: flex; flex: 0 1 16rem; > * { flex: 1; } }
+}
 .progress-control {
   margin: 0 auto 2.75rem;
   max-width: 40rem;
@@ -2089,7 +2213,11 @@ body {
   gap: 1rem;
 
   > * { flex: 0 1 16rem; }
+}
 
+// Slides and transcript buttons, under the player and under the completion box.
+.progress-control,
+.unit-actions {
   .unit-resource {
     display: flex;
     flex-direction: column;
@@ -3419,10 +3547,11 @@ kbd {
   color: var(--pen-ink);
 }
 
-// --- The Display button and panel -------------------------------------------
-// Fixed bottom left, the opposite corner from the "Back to top" pill, on every
-// page. A pill with a visible word, not an icon alone. The panel is
-// not a modal: the page stays visible so a change can be seen as it is made.
+// --- The Display button and window ------------------------------------------
+// The button is fixed bottom left, opposite the "Back to top" pill, on every
+// page: a pill with a visible word, not an icon alone. It opens a modal window
+// in the middle of the screen (a <dialog>). Mirrored in
+// assets/transcripts/transcript-page.css, which does not load this file.
 .pen-display {
   position: fixed;
   left: 1.5rem;
@@ -3433,7 +3562,7 @@ kbd {
 .pen-display-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   min-height: 44px;
   padding: 0.6rem 1.1rem 0.6rem 0.9rem;
   background: var(--pen-chrome);
@@ -3446,61 +3575,72 @@ kbd {
   line-height: 1.2;
   cursor: pointer;
   transition: background-color 0.15s, border-color 0.15s;
-
-  &:hover {
-    background: var(--pen-chrome-hover);
-    border-color: var(--pen-chrome-hover);
-  }
-
-  &[aria-expanded="true"] {
-    background: var(--pen-surface);
-    color: var(--pen-ink);
-    border-color: var(--pen-rule);
-  }
-
-  &:focus-visible {
-    outline: 3px solid var(--pen-focus);
-    outline-offset: 3px;
-  }
+}
+.pen-display-button:hover {
+  background: var(--pen-chrome-hover);
+  border-color: var(--pen-chrome-hover);
+}
+.pen-display-button:focus-visible {
+  outline: 3px solid var(--pen-focus);
+  outline-offset: 3px;
+}
+// The "Aa" mark: reads as text settings at a glance, and needs no icon file.
+.pen-display-aa {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
+/* The window: a modal dialog in the middle of the screen. */
 .pen-display-panel {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 0.75rem);
-  display: flex;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  display: none;
   flex-direction: column;
-  width: min(25rem, calc(100vw - 3rem));
-  max-height: calc(100vh - 7.5rem);
+  width: min(58rem, calc(100vw - 2rem));
+  height: fit-content;
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  overflow: hidden;
   background: var(--pen-surface);
   color: var(--pen-ink);
   border: 2px solid var(--pen-rule);
   border-radius: 12px;
   font-size: var(--pen-text-sm);
-
-  &[hidden] { display: none; }
-  &:focus { outline: none; }
 }
+.pen-display-panel[open] { display: flex; }
+.pen-display-panel:focus { outline: none; }
+.pen-display-panel::backdrop { background: rgba(27, 42, 59, 0.6); }
 
-// Title and Reset stay in view; only the options scroll on a short window.
+// Title and Close stay in view; only the options scroll on a short window.
 .pen-display-head {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.1rem 1.25rem 0.75rem;
+  padding: 1.25rem 1.75rem 0.75rem;
+  border-bottom: 1px solid var(--pen-rule-faint);
 }
-
 .pen-display-title {
   margin: 0;
   font-size: var(--pen-text-h3);
   font-weight: 800;
   line-height: 1.2;
 }
+.pen-display-sub {
+  margin: 0.15rem 0 0;
+  font-size: var(--pen-text-sm);
+}
 
 .pen-display-close,
-.pen-display-reset {
+.pen-display-reset,
+.pen-display-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   min-height: 44px;
   padding: 0.4rem 1rem;
   background: var(--pen-surface);
@@ -3511,39 +3651,58 @@ kbd {
   font-size: var(--pen-text-sm);
   font-weight: 700;
   cursor: pointer;
-
-  &:hover {
-    background: var(--pen-chrome);
-    color: var(--pen-on-chrome);
-    border-color: var(--pen-chrome);
-  }
+}
+.pen-display-close:hover,
+.pen-display-reset:hover {
+  background: var(--pen-chrome);
+  color: var(--pen-on-chrome);
+  border-color: var(--pen-chrome);
+}
+.pen-display-done {
+  margin-left: auto;
+  padding: 0.4rem 1.4rem;
+  background: var(--pen-chrome);
+  color: var(--pen-on-chrome);
+  border-color: var(--pen-chrome);
+}
+.pen-display-done:hover { background: var(--pen-chrome-hover); border-color: var(--pen-chrome-hover); }
+.pen-display-close:focus-visible,
+.pen-display-reset:focus-visible,
+.pen-display-done:focus-visible {
+  outline: 3px solid var(--pen-focus);
+  outline-offset: 2px;
 }
 
 .pen-display-form {
   flex: 1 1 auto;
   min-height: 0;
   margin: 0;
-  padding: 0.25rem 1.25rem 0;
+  padding: 1rem 1.75rem 0.5rem;
   overflow-y: auto;
 }
-
+.pen-display-groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem 2rem;
+}
+.pen-display-group-theme,
+.pen-display-group-size,
+.pen-display-group-measure { grid-column: 1 / -1; }
 .pen-display-group {
-  margin: 0 0 1rem;
+  margin: 0;
   padding: 0;
   border: 0;
   min-width: 0;
-
-  legend {
-    float: none;
-    width: auto;
-    margin: 0 0 0.4rem;
-    padding: 0;
-    font-size: var(--pen-text-sm);
-    font-weight: 700;
-    line-height: 1.3;
-  }
 }
-
+.pen-display-group legend {
+  float: none;
+  width: auto;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  font-size: var(--pen-text-sm);
+  font-weight: 800;
+  line-height: 1.3;
+}
 .pen-display-options {
   display: flex;
   flex-wrap: wrap;
@@ -3558,55 +3717,105 @@ kbd {
   position: relative;
   flex: 1 1 auto;
   margin: 0;
-
-  input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  span {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0.4rem 0.9rem;
-    background: var(--pen-surface);
-    color: var(--pen-ink);
-    border: 2px solid var(--pen-rule);
-    border-radius: 6px;
-    font-weight: 600;
-    line-height: 1.2;
-    text-align: center;
-  }
-
-  input:hover + span { background: var(--pen-wash); }
-
-  input:checked + span {
-    background: var(--pen-chrome);
-    color: var(--pen-on-chrome);
-    border-color: var(--pen-chrome);
-    font-weight: 700;
-
-    &::before { content: "\2713\00a0"; }
-  }
-
-  input:focus-visible + span {
-    outline: 3px solid var(--pen-focus);
-    outline-offset: 2px;
-  }
 }
+.pen-display-opt input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pen-display-opt > input + span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  background: var(--pen-surface);
+  color: var(--pen-ink);
+  border: 2px solid var(--pen-rule);
+  border-radius: 6px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  transition: background-color 0.15s;
+}
+.pen-display-opt input:hover + span { background: var(--pen-wash); }
+.pen-display-opt input:checked + span {
+  background: var(--pen-chrome);
+  color: var(--pen-on-chrome);
+  border-color: var(--pen-chrome);
+  font-weight: 700;
+}
+.pen-display-opt input:focus-visible + span {
+  outline: 3px solid var(--pen-focus);
+  outline-offset: 2px;
+}
+// Plain options carry the check mark themselves; the card options below put it
+// beside their name instead.
+.pen-display-opt:not(.pen-display-sw):not(.pen-display-letter) input:checked + span::before { content: "\2713\00a0"; }
+.pen-display-opt input:checked + span .pen-display-name::before { content: "\2713\00a0"; }
+
+// Theme: a tiny page in each theme, with the name beneath.
+.pen-display-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+}
+.pen-display-sw > input + span {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  padding: 0.5rem 0.5rem 0.55rem;
+}
+.pen-display-sw > input + span > span:first-child,
+.pen-display-letter > input + span > span:first-child { display: block; }
+.pen-display-art {
+  display: block;
+  width: 100%;
+  height: 2.6rem;
+  margin-bottom: 0.35rem;
+  padding: 0.35rem 0.45rem;
+  box-sizing: border-box;
+  border: 1px solid var(--pen-slate-mist);
+  border-radius: 4px;
+}
+.pen-display-art i {
+  display: block;
+  height: 0.3rem;
+  margin-bottom: 0.25rem;
+  border-radius: 2px;
+  background: currentColor;
+}
+.pen-display-art i + i { width: 70%; opacity: 0.6; }
+.pen-display-art i + i + i { width: 40%; background: var(--pen-dot); opacity: 1; }
+.pen-display-art-light { background: var(--pen-cream); color: var(--pen-navy); --pen-dot: var(--pen-brick); }
+.pen-display-art-dark { background: var(--pen-navy); color: var(--pen-cream); --pen-dot: var(--pen-apricot); }
+.pen-display-art-contrast { background: var(--pen-white); color: var(--pen-black); --pen-dot: var(--pen-navy); }
+.pen-display-art-auto { background: linear-gradient(100deg, var(--pen-cream) 50%, var(--pen-navy) 50%); color: var(--pen-brick); --pen-dot: var(--pen-apricot); }
+
+// Text size: the letters at their own sizes.
+.pen-display-letters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+.pen-display-letter > input + span {
+  flex-direction: column;
+  min-height: 4.2rem;
+  padding: 0.35rem 0.5rem;
+}
+.pen-display-letter b { display: block; font-weight: 800; line-height: 1.1; }
+.pen-display-letter .pen-display-name { display: block; font-size: var(--pen-text-xs); }
 
 .pen-display-checks {
   display: grid;
-  gap: 0.25rem;
-  margin: 0 0 1rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 2rem;
+  margin: 0.5rem 0 0.5rem;
 }
-
 .pen-display-check {
   display: flex;
   align-items: center;
@@ -3615,14 +3824,13 @@ kbd {
   margin: 0;
   font-weight: 600;
   cursor: pointer;
-
-  input {
-    flex: 0 0 auto;
-    width: 1.4rem;
-    height: 1.4rem;
-    margin: 0;
-    accent-color: var(--pen-chrome);
-  }
+}
+.pen-display-check input {
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0;
+  accent-color: var(--pen-chrome);
 }
 
 .pen-display-foot {
@@ -3631,20 +3839,24 @@ kbd {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem 1rem;
-  padding: 0.9rem 1.25rem 1.1rem;
+  padding: 0.9rem 1.75rem 1.25rem;
   border-top: 1px solid var(--pen-rule-faint);
 }
-
 .pen-display-note {
   flex: 1 1 10rem;
   margin: 0;
+  min-height: 1.4em;
   font-size: var(--pen-text-xs);
   line-height: 1.4;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 720px) {
   .pen-display { left: 1rem; bottom: 1rem; }
-  .pen-display-panel { width: calc(100vw - 2rem); }
+  .pen-display-panel { width: calc(100vw - 1rem); max-height: calc(100vh - 1rem); }
+  .pen-display-groups,
+  .pen-display-checks { grid-template-columns: 1fr; }
+  .pen-display-swatches { grid-template-columns: 1fr 1fr; }
+  .pen-display-head, .pen-display-form, .pen-display-foot { padding-left: 1.1rem; padding-right: 1.1rem; }
 }
 
 @media print {
@@ -3850,6 +4062,8 @@ kbd {
   a { color: var(--pen-link); }
 
   .pen-nav-toggle,
+  .pen-nav-hide,
+  .pen-nav-exit-btn,
   .pen-nav-submit,
   .pen-nav-dismiss {
     font-family: inherit;
@@ -3873,10 +4087,20 @@ kbd {
   }
   // Outlined buttons: the toggle and Dismiss.
   .pen-nav-toggle,
+  .pen-nav-exit-btn,
   .pen-nav-dismiss {
     color: var(--pen-ink);
     background: var(--pen-surface);
     border: 2px solid var(--pen-rule);
+  }
+  // Hide this bar: a quiet, underlined text button. It keeps the 44px target
+  // and takes the same fill as the others on hover and focus.
+  .pen-nav-hide {
+    color: var(--pen-ink);
+    background: transparent;
+    border: 2px solid transparent;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   // The one filled button in the drawer.
   .pen-nav-submit {
@@ -3897,54 +4121,45 @@ kbd {
     &:focus-visible { outline: 3px solid var(--pen-focus); outline-offset: -3px; }
   }
 
-  // The get-back-in drawer.
-  .pen-nav-drawer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 2rem;
-    padding: 1rem;
+  // Exit navigator mode. The button sits last in the line; the warning below
+  // is deliberately large and heavy so it cannot be tapped through by habit.
+  .pen-nav-exit-btn { order: 9; }
+  // A full-screen modal dialog (showModal), not a drawer under the bar.
+  dialog.pen-nav-exit {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-inline-start: 14px solid var(--pen-accent);
+    padding: clamp(1.5rem, 6vw, 4rem) clamp(1.25rem, 6vw, 4rem);
+    overflow: auto;
     background: var(--pen-surface);
     color: var(--pen-ink);
-    border-bottom: 2px solid var(--pen-rule);
-
-    &[hidden] { display: none; }
-    p { margin: 0 0 0.35rem; }
-  }
-  .pen-nav-form { flex: 1 1 20rem; }
-  .pen-nav-lost {
-    flex: 1 1 14rem;
-    padding-inline-start: 1.5rem;
-    border-inline-start: 2px solid var(--pen-rule);
-  }
-  .pen-nav-drawer-title { font-weight: 800; font-size: var(--pen-text-base); }
-  .pen-nav-drawer label { display: block; font-weight: 700; }
-  .pen-nav-field {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.25rem;
-  }
-  .pen-nav-field input {
-    flex: 1 1 10rem;
-    min-width: 0;
-    min-height: 44px;
-    font-family: inherit;
     font-size: var(--pen-text-base);
-    color: var(--pen-ink);
-    background: var(--pen-surface);
-    border: 2px solid var(--pen-rule);
-    border-radius: 4px;
-    padding: 0.3rem 0.6rem;
+    line-height: 1.45;
 
-    &:focus-visible { outline: 3px solid var(--pen-focus); outline-offset: 2px; }
-    &[aria-invalid="true"] { border-width: 4px; }
+    &[open] { display: flex; flex-direction: column; justify-content: center; }
+    &::backdrop { background: var(--pen-surface); }
+    > * { width: 100%; max-width: 46rem; margin-inline: auto; }
+    p { margin-block: 0 0.75rem; }
   }
-  .pen-nav-error {
-    margin-top: 0.5rem;
-    padding-inline-start: 0.75rem;
-    border-inline-start: 4px solid var(--pen-accent);
-    font-weight: 700;
-    &[hidden] { display: none; }
+  .pen-nav-exit-title {
+    font-size: var(--pen-text-lede);
+    font-weight: 800;
+    &:focus { outline: none; }
+  }
+  .pen-nav-exit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+
+    .pen-nav-submit,
+    .pen-nav-dismiss { font-size: var(--pen-text-base); padding: 0.5rem 1.25rem; }
   }
 }
 
@@ -3967,11 +4182,191 @@ kbd {
 
 @media (max-width: 640px) {
   .pen-nav .pen-nav-long { display: none; }
-  .pen-nav .pen-nav-lost {
-    padding-inline-start: 0;
-    border-inline-start: 0;
-    padding-block-start: 0.75rem;
-    border-block-start: 2px solid var(--pen-rule);
+}
+
+// Public view, stated in the footer while the public bar is hidden.
+.pen-nav-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--pen-surface);
+  color: var(--pen-ink);
+  border-bottom: 2px solid var(--pen-rule);
+  font-size: var(--pen-text-sm);
+
+  &[hidden] { display: none; }
+  .pen-nav-foot-text { margin: 0 auto 0 0; font-weight: 800; }
+}
+.pen-nav-foot-btn {
+  font-family: inherit;
+  font-size: var(--pen-text-sm);
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0.3rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--pen-ink);
+  background: var(--pen-surface);
+  border: 2px solid var(--pen-rule);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--pen-chrome);
+    color: var(--pen-on-chrome);
+    border-color: var(--pen-chrome);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  &:focus-visible { outline: 3px solid var(--pen-focus); outline-offset: 2px; }
+}
+
+// "Get back in": a full-screen dialog with the same panel as start.html step 2.
+// A native <dialog> opened with showModal(), so it sits above everything and
+// the page behind is inert.
+html.pen-nav-ov-open { overflow: hidden; }
+dialog.pen-nav-ov {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--pen-bg);
+  color: var(--pen-ink);
+  overflow: auto;
+  font-size: var(--pen-text-base);
+  line-height: 1.5;
+
+  &[open] { display: flex; flex-direction: column; }
+  &::backdrop { background: var(--pen-bg); }
+
+  .pen-nav-ov-band { background: var(--pen-band); color: var(--pen-on-band); }
+  .pen-nav-ov-band-in {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 0.9rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    img { width: 3rem; height: 3rem; flex: none; }
+  }
+  .pen-nav-ov-id { margin: 0; line-height: 1.25; flex: 1; }
+  .pen-nav-ov-name { font-weight: 800; font-size: 1.15rem; }
+  .pen-nav-ov-sub { color: var(--pen-on-band-soft); font-size: var(--pen-text-xs); }
+  .pen-nav-ov-close {
+    font: inherit;
+    font-size: var(--pen-text-sm);
+    font-weight: 700;
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    color: var(--pen-on-band);
+    background: transparent;
+    border: 2px solid var(--pen-on-band);
+    border-radius: 6px;
+
+    &:hover,
+    &:focus-visible { background: var(--pen-on-band); color: var(--pen-band); }
+    &:focus-visible { outline: 3px solid var(--pen-band-link); outline-offset: 2px; }
+  }
+
+  .pen-nav-ov-main {
+    flex: 1;
+    width: 100%;
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+    display: flex;
+    align-items: center;
+  }
+  .pen-nav-ov-panel {
+    width: 100%;
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: 2rem 1.75rem;
+    display: grid;
+    gap: 1.1rem;
+    background: var(--pen-surface);
+    border: 2px solid var(--pen-rule);
+    border-left: 6px solid var(--pen-rule);
+    border-radius: 8px;
+    p { margin: 0; }
+  }
+  .pen-nav-ov-h { margin: 0; font-size: var(--pen-text-h2); line-height: 1.2; }
+  label { display: block; font-weight: 800; font-size: 1.1rem; margin-bottom: 0.5rem; }
+  input {
+    width: 100%;
+    min-height: 44px;
+    font: inherit;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 0.7rem 0.85rem;
+    color: var(--pen-ink);
+    background: var(--pen-surface);
+    border: 2px solid var(--pen-rule);
+    border-radius: 6px;
+
+    &:focus-visible { outline: 3px solid var(--pen-focus); outline-offset: 2px; }
+    &[aria-invalid="true"] { border-width: 4px; }
+  }
+  p.pen-nav-error {
+    margin: 0.6rem 0 0;
+    padding: 0.6rem 0.8rem;
+    font-size: var(--pen-text-sm);
+    font-weight: 700;
+    border: 2px solid var(--pen-rule);
+    border-left-width: 10px;
+    border-radius: 6px;
+    &[hidden] { display: none; }
+  }
+  p.pen-nav-ov-go { margin-top: 1.1rem; }
+  .pen-nav-ov-btn {
+    width: 100%;
+    font: inherit;
+    font-weight: 700;
+    font-size: 1.15rem;
+    cursor: pointer;
+    padding: 0.8rem 1rem;
+    color: var(--pen-on-chrome);
+    background: var(--pen-chrome);
+    border: 2px solid var(--pen-chrome);
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    svg { width: 1.6rem; height: 1.6rem; flex: none; }
+
+    &:hover,
+    &:focus-visible {
+      background: var(--pen-hover-fill);
+      color: var(--pen-on-hover-fill);
+      border-color: var(--pen-hover-edge);
+      text-decoration: underline;
+    }
+    &:focus-visible { outline: 3px solid var(--pen-focus); outline-offset: 3px; }
+  }
+  .pen-nav-ov-links {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    font-size: var(--pen-text-sm);
+
+    a,
+    button { color: var(--pen-link); text-decoration: underline; text-underline-offset: 0.2em; }
+    a:hover,
+    button:hover { color: var(--pen-link-hover); }
+    button { font: inherit; background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; }
+    a { display: inline-flex; align-items: center; min-height: 44px; }
+    a:focus-visible,
+    button:focus-visible { outline: 3px solid var(--pen-focus); outline-offset: 2px; }
   }
 }
 

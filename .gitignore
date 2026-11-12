@@ -12,6 +12,7 @@
 /modules/module-02*.qmd
 /modules/module-03*.qmd
 /assets/pen-manifest.html
+/assets/transcripts/*.html
 
 # Media. The final .mp4 files in videos/ are committed and published with the
 # site. The raw caption exports next to them (input to
@@ -38,3 +39,6 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# Navigator records workbook holds names; keep it in the restricted Box folder
+PEN records*.xlsx

@@ -1,0 +1,46 @@
+<!--
+  PEN gate check. Runs in <head>, before the page paints.
+
+  If this browser has neither a navigator code (`pen:nav:v1`, written by
+  assets/navigator-init.html or start.html) nor a recorded "public" choice
+  (`pen:gate:v1`, written by start.html), send the visitor to start.html and
+  tell it which page they asked for (?next=), so it can send them back.
+
+  It does nothing, and never redirects, when:
+    - the address has ?nav=..., a personal navigator link. navigator-init.html
+      handles that, so a navigator using their link never sees the gate;
+    - the browser will not save anything (private mode, blocked storage). The
+      choice could not be remembered, so asking would loop;
+    - the site root can't be worked out.
+
+  Client-side only: the real pages stay in the site for crawlers and for
+  anyone with scripts off. The gate is a nudge to pick the right version, not
+  access control. Nothing is sent anywhere.
+
+  Loaded via `include-in-header` in _quarto.yml, after display-init.html.
+  start.html itself is not a Quarto page, so it never runs this.
+-->
+<script>
+(function () {
+  "use strict";
+  try {
+    if (new URLSearchParams(location.search).has("nav")) return;
+
+    var ls = window.localStorage;
+    ls.setItem("pen:gate:test", "1");
+    ls.removeItem("pen:gate:test");
+
+    var nav = JSON.parse(ls.getItem("pen:nav:v1") || "null");
+    if (nav && typeof nav.code === "string" && /^N-\d{3}-\d$/.test(nav.code)) return;
+    var gate = JSON.parse(ls.getItem("pen:gate:v1") || "null");
+    if (gate && gate.choice === "public") return;
+
+    // Site root, from the first Quarto script already in <head> ("../site_libs/...").
+    var s = document.querySelector('script[src*="site_libs/"]');
+    if (!s) return;
+    var root = s.getAttribute("src").replace(/site_libs\/.*$/, "");
+    var next = location.pathname + location.search + location.hash;
+    location.replace(root + "start.html?next=" + encodeURIComponent(next));
+  } catch (e) {}
+})();
+</script>

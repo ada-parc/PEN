@@ -47,7 +47,7 @@ nothing is sent to us. That means:
 - Your progress **will not follow you** to another device or browser.
 - **Clearing your browser data**, or using a private window, erases it.
 
-If you switch devices, use **Mark unit complete** again on the units you
+If you switch devices, use **Mark complete** again on the units you
 already did to get them back.
 
 </details>
@@ -102,16 +102,47 @@ code and the module already filled in.
 </details>
 
 <details>
+<summary>Can I hide the Public view bar?</summary>
+
+Yes. In public view, choose **Hide this bar**. PEN then says "You are in public
+view" at the top of the footer, with **Navigator? Get back in** and **Show the
+public view bar**. PEN remembers your choice in this browser. The Navigator
+mode bar cannot be hidden, because it shows your code and check-ins.
+
+</details>
+
+<details>
 <summary>The bar says Public view. How do I get back into navigator mode?</summary>
 
-In the bar, choose **Navigator? Get back in**, type your navigator code, and
-choose **Turn on navigator mode**. Your code is in the email the PEN team sent
+In the bar, choose **Navigator? Get back in**. A full-screen page asks for your
+navigator code. Type it and choose **Continue as a navigator**. If you hid the
+bar, use the same button in the footer. Your code is in the email the PEN team sent
 you and looks like N-014-7. You can also open your personal navigator link
-again. Navigator mode comes back on right away. Your progress and the
-check-ins you already sent are still there.
+again. Navigator mode comes back on right away. If the bar says Public view
+because you never left navigator mode on purpose, your progress and the
+check-ins you already sent are still there. If you chose **Exit** in the bar,
+your saved progress was cleared (see the next question).
 
 Lost the email or the code? [Email the PEN team](mailto:hammel@uic.edu?subject=PEN%20navigator%20link)
 and we will send your link again.
+
+</details>
+
+<details>
+<summary>I am on a shared computer, or someone else's navigator mode is on. How do I exit?</summary>
+
+In navigator mode, choose **Not you? Exit** in the bar. PEN
+shows a warning first, then asks you to confirm.
+
+- **If you are the navigator** and you are leaving a shared computer, exit.
+  This signs your code out of that browser and clears the progress saved
+  there, so the next person starts fresh. To come back, use your personal
+  link or type your code.
+- **If you are not the navigator**, exit, so nothing you do is recorded under
+  their code.
+- **If you are the navigator on your own device**, stay in navigator mode.
+  While you are out of it, your progress and check-ins do not count toward
+  your code.
 
 </details>
 
@@ -120,7 +151,7 @@ and we will send your link again.
 
 Navigator mode, like your progress, is saved only in the browser you use. Open
 your personal navigator link once in the new browser to turn it on there. Use
-**Mark unit complete** again on the units you already did to get your
+**Mark complete** again on the units you already did to get your
 progress back. The new browser does not know which modules you already
 checked in, so it may ask again. Checking in twice is fine: the PEN team
 counts each module once.

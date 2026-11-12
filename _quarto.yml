@@ -22,10 +22,16 @@ project:
     - "assets/downloads/**"
     - "assets/brand/**"
     - "assets/captions/**"
+    # Clean standalone transcript pages (generated) and the .txt files they
+    # offer for download.
+    - "assets/transcripts/**"
+    - "transcripts/**"
     - "videos/**"
     # Stand-in for the navigator check-in form (assets/checkin-init.html)
     # until the real one exists. Demo only.
     - "demo/**"
+    # The gate page (navigator or public). Hand-authored, not a Quarto page.
+    - "start.html"
 
 website:
   title: "PEN"
@@ -176,6 +182,7 @@ format:
     include-in-header:
       - assets/icons.html
       - assets/display-init.html
+      - assets/gate-init.html
     include-after-body:
       - assets/navbar-brand.html
       - assets/breadcrumb-margin.html

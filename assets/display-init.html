@@ -16,7 +16,10 @@
     theme: ['light', 'dark', 'contrast', 'auto'],
     size: ['100', '125', '150'],
     font: ['pen', 'easy'],
-    spacing: ['standard', 'roomy']
+    spacing: ['standard', 'roomy'],
+    // Line length. Only pages that carry data-pen-measure-ui on <html> (the
+    // standalone transcript pages) offer it in the panel and act on it.
+    measure: ['short', 'standard', 'long']
   };
   var root = document.documentElement;
 
@@ -31,7 +34,7 @@
       var raw = window.localStorage.getItem(KEY);
       var o = raw ? JSON.parse(raw) : null;
       if (o && typeof o === 'object') {
-        ['theme', 'size', 'font', 'spacing'].forEach(function (k) {
+        ['theme', 'size', 'font', 'spacing', 'measure'].forEach(function (k) {
           if (typeof o[k] === 'string' && ALLOWED[k].indexOf(o[k]) !== -1) out[k] = o[k];
         });
         if (o.underline === true) out.underline = true;
@@ -56,6 +59,7 @@
     root.setAttribute('data-pen-size', s.size || '100');
     root.setAttribute('data-pen-font', s.font || 'pen');
     root.setAttribute('data-pen-spacing', s.spacing || 'standard');
+    root.setAttribute('data-pen-measure', s.measure || 'standard');
     root.setAttribute('data-pen-underline', s.underline ? 'on' : 'off');
     root.setAttribute('data-pen-motion', s.motion ? 'reduce' : 'default');
   }

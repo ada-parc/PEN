@@ -9,10 +9,26 @@
   The bar under the menu is always there, so a visitor can always tell which
   mode they are in. Navigator mode: "Navigator mode", the code, and check-in
   status. Public view: "Public view" and a "Navigator? Get back in" button
-  that opens a drawer. The drawer takes the code (same check as the link) or
-  emails the PEN team. There is deliberately no way to leave navigator mode
-  from the page: navigators and public visitors are not expected to share a
-  browser.
+  that opens a full-screen dialog (a native <dialog>, so focus is held inside
+  it, Escape closes it and the page behind is inert). The dialog takes the code
+  (same check as the link) or emails the PEN team, and has the same code panel
+  as start.html.
+
+  The public line can be hidden ("Hide this bar"). Public view is then stated
+  in a line at the top of the footer instead, with the same "Get back in" and a
+  "Show the public view bar" button. The choice is kept in pen:bar:v1 on this
+  browser, and is cleared when a code is entered or navigator mode is left.
+  The navigator line is never hideable: it carries the check-in status.
+
+  Navigator mode can be left, on purpose and with friction, for shared
+  computers (a library) where the next person would otherwise be recorded
+  under a navigator's code. The bar's "Not you? Exit"
+  opens a large warning, then a second "are you sure" step. Exiting clears
+  the code, the public/navigator choice, saved progress, the certificate
+  name and any unsent check-in on this browser, then returns to start.html.
+  It keeps pen:record:v1 and pen:checkin:v1: they are keyed by code, nobody
+  sees them without that code, and keeping them stops a navigator who comes
+  back from being asked to check in twice.
 
   Codes are "N-", three digits, and one check digit (the Damm algorithm,
   which catches every single wrong digit and every swap of two neighbouring
@@ -31,6 +47,7 @@
   "use strict";
 
   var KEY = "pen:nav:v1";
+  var HIDE_KEY = "pen:bar:v1";
   var PARAM = "nav";
   var CHECK_DIGIT = true;
   var CONTACT = "mailto:hammel@uic.edu?subject=PEN%20navigator%20link";
@@ -38,7 +55,8 @@
   var HELPMAIL = CONTACT + "&body=" + encodeURIComponent("I lost my navigator link or code.\n\nMy name:\n");
   // Site root from the logo link ("./index.html" or "../index.html").
   var brandLink = document.querySelector(".navbar-brand");
-  var HELP = (brandLink ? (brandLink.getAttribute("href") || "").replace(/index\.html$/, "") : "") + "help.html#navigator";
+  var ROOT = brandLink ? (brandLink.getAttribute("href") || "").replace(/index\.html$/, "") : "";
+  var HELP = ROOT + "help.html#navigator";
 
   var DAMM = [
     [0, 3, 1, 7, 5, 9, 8, 6, 4, 2],
@@ -87,6 +105,22 @@
     try { window.localStorage.removeItem(KEY); } catch (e) {}
   }
 
+  // Whether the visitor hid the public line. Kept in memory too, so Hide still
+  // works on a page when the browser will not save anything.
+  var barHidden = (function () {
+    try {
+      var o = JSON.parse(window.localStorage.getItem(HIDE_KEY) || "null");
+      return Boolean(o && o.hidden === true);
+    } catch (e) { return false; }
+  })();
+  function setBarHidden(v) {
+    barHidden = v;
+    try {
+      if (v) window.localStorage.setItem(HIDE_KEY, JSON.stringify({ hidden: true }));
+      else window.localStorage.removeItem(HIDE_KEY);
+    } catch (e) {}
+  }
+
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 
   // --- Read the link ------------------------------------------------
@@ -102,6 +136,7 @@
       notice = 'This navigator link doesn’t look right. Check the link in your email, or <a class="no-external" href="' +
         CONTACT + '">contact us<span class="visually-hidden"> (opens your email app)</span></a>.';
     } else if (fromLink !== code) {
+      setBarHidden(false);
       if (code) notice = "Navigator mode is now " + fromLink + ", replacing " + code + ".";
       if (!write(fromLink)) {
         notice = "Your browser is not saving, so navigator mode will turn off when you leave this page.";
@@ -132,8 +167,9 @@
   // --- The bar under the navbar ---------------------------------------
   // Always in the page, in both states, so the visitor can always tell which
   // mode they are in. Navigator mode: a strong status line with the code.
-  // Public view: a quiet line with a way back in (a drawer that takes the
-  // code, plus an email to the team). Below them: a notice line and the drawer.
+  // Public view: a quiet line with a way back in (a full-screen dialog that
+  // takes the code, plus an email to the team) and a Hide button. Below them:
+  // a notice line.
   var header = document.getElementById("quarto-header");
   if (!header) return;
   var bar = document.createElement("div");
@@ -144,37 +180,105 @@
 
   var FIELD_ID = "pen-nav-code-input";
   var ERR_ID = "pen-nav-code-error";
-  var DRAWER_ID = "pen-nav-drawer";
+  var TITLE_ID = "pen-nav-ov-title";
+  var EXIT_ID = "pen-nav-exit";
+  // Everything that belongs to the person at this browser. Not the display
+  // settings, and not the per-code check-in records (see the header).
+  var EXIT_CLEARS = [KEY, HIDE_KEY, "pen:gate:v1", "pen:progress:v1", "pen:name:v1", "pen:checkin:pending:v1"];
 
-  // The notice line is always in the page so screen readers announce what
-  // lands in it. The drawer is only built when someone opens it.
+  // The notice line and the live region are always in the page so screen
+  // readers announce what lands in them. The dialog is only built when
+  // someone opens it.
   bar.innerHTML = '<div class="pen-nav-status" hidden></div>' +
-    '<div class="pen-nav-notice" role="status" tabindex="-1" hidden></div>';
+    '<div class="pen-nav-notice" role="status" tabindex="-1" hidden></div>' +
+    '<p class="pen-nav-live visually-hidden" role="status"></p>';
   var statusEl = bar.querySelector(".pen-nav-status");
   var noticeEl = bar.querySelector(".pen-nav-notice");
-  var drawerEl = null;
+  var liveEl = bar.querySelector(".pen-nav-live");
+  var ovEl = null;
+  var exitEl = null;
+
+  // While the public line is hidden, public view is stated here, at the top of
+  // the footer, so the state is never silent and there is always a way back in.
+  var footEl = null;
+  // The footer is below this script in the page, so it may not exist yet:
+  // build the line now if it does, otherwise once the page has loaded.
+  function setupFoot() {
+    var footer = document.querySelector("footer.footer");
+    if (footEl || !footer) return false;
+    footEl = document.createElement("div");
+    footEl.className = "pen-nav-foot";
+    footEl.setAttribute("role", "group");
+    footEl.setAttribute("aria-label", "Public view");
+    footEl.hidden = true;
+    footEl.innerHTML = '<p class="pen-nav-foot-text">You are in public view.</p>' +
+      '<button type="button" class="pen-nav-foot-btn" data-foot-in>Navigator? Get back in</button>' +
+      '<button type="button" class="pen-nav-foot-btn" data-foot-show>Show the public view bar</button>';
+    footer.insertBefore(footEl, footer.firstChild);
+    footEl.querySelector("[data-foot-in]").addEventListener("click", function (e) { openOverlay(e.currentTarget); });
+    footEl.querySelector("[data-foot-show]").addEventListener("click", showBar);
+    return true;
+  }
+  setupFoot();
+  if (!footEl && document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { if (setupFoot()) paintStatus(); });
+  }
+
+  function announce(text) {
+    liveEl.textContent = "";
+    window.setTimeout(function () { liveEl.textContent = text; }, 30);
+  }
 
   function toggleBtn() { return statusEl.querySelector(".pen-nav-toggle"); }
+  function exitBtn() { return statusEl.querySelector(".pen-nav-exit-btn"); }
 
   function paintStatus() {
     if (window.penNav.active) {
-      closeDrawer(false);
+      closeOverlay(false);
+      bar.setAttribute("aria-label", "Navigator mode");
       statusEl.className = "pen-nav-status is-navigator";
       statusEl.innerHTML = '<p class="pen-nav-label">' +
         '<strong class="pen-nav-badge">Navigator<span class="pen-nav-long"> mode</span></strong>' +
-        '<span class="pen-nav-code">' + esc(window.penNav.code) + '</span></p>';
-    } else {
-      statusEl.className = "pen-nav-status is-public";
-      statusEl.innerHTML = '<p class="pen-nav-label"><strong class="pen-nav-public">Public view</strong>' +
-        '</p>' +
-        '<button type="button" class="pen-nav-toggle" aria-expanded="false" aria-controls="' + DRAWER_ID + '">' +
-        '<span class="pen-nav-toggle-text">Navigator? Get back in</span></button>';
-      toggleBtn().addEventListener("click", function () {
-        if (drawerEl && !drawerEl.hidden) closeDrawer(true); else openDrawer();
+        '<span class="pen-nav-code">' + esc(window.penNav.code) + '</span></p>' +
+        '<button type="button" class="pen-nav-exit-btn" aria-expanded="false" aria-controls="' + EXIT_ID + '">' +
+        'Not you? Exit</button>';
+      exitBtn().addEventListener("click", function () {
+        openExit();
       });
+      statusEl.hidden = false;
+      if (footEl) footEl.hidden = true;
+    } else {
+      bar.setAttribute("aria-label", "Public view");
+      statusEl.className = "pen-nav-status is-public";
+      // Hide is only offered when there is a footer line to take over.
+      statusEl.innerHTML = '<p class="pen-nav-label"><strong class="pen-nav-public">Public view</strong></p>' +
+        '<button type="button" class="pen-nav-toggle">Navigator? Get back in</button>' +
+        (footEl ? '<button type="button" class="pen-nav-hide">Hide this bar</button>' : "");
+      toggleBtn().addEventListener("click", function (e) { openOverlay(e.currentTarget); });
+      var hideBtn = statusEl.querySelector(".pen-nav-hide");
+      if (hideBtn) hideBtn.addEventListener("click", hideBar);
+      var hidden = Boolean(footEl) && barHidden;
+      statusEl.hidden = hidden;
+      if (footEl) footEl.hidden = !hidden;
     }
-    statusEl.hidden = false;
     fit();
+  }
+
+  function hideBar() {
+    setBarHidden(true);
+    paintStatus();
+    announce("Public view bar hidden. Public view is shown at the top of the footer, with a way to get back in.");
+    // The button that had focus is gone: put focus on the page, not the footer.
+    var main = document.querySelector("main");
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  }
+
+  function showBar() {
+    setBarHidden(false);
+    paintStatus();
+    announce("Public view bar shown.");
+    var h = statusEl.querySelector(".pen-nav-hide");
+    if (h) h.focus();
   }
 
   function showNotice(html) {
@@ -194,7 +298,7 @@
     fit();
     var back = toggleBtn();
     var main = document.querySelector("main");
-    if (back) back.focus();
+    if (back && !statusEl.hidden) back.focus();
     else if (main) { main.setAttribute("tabindex", "-1"); main.focus(); }
   }
 
@@ -204,74 +308,174 @@
     try { window.dispatchEvent(new Event("resize")); } catch (e) {}
   }
 
-  // --- The "get back in" drawer (public view only) -----------------------
-  function buildDrawer() {
-    drawerEl = document.createElement("div");
-    drawerEl.className = "pen-nav-drawer";
-    drawerEl.id = DRAWER_ID;
-    drawerEl.hidden = true;
-    drawerEl.innerHTML =
-      '<form class="pen-nav-form" novalidate>' +
-      '<p class="pen-nav-drawer-title">Get back in to navigator mode</p>' +
-      '<label for="' + FIELD_ID + '">Navigator code</label>' +
-      '<div class="pen-nav-field">' +
-      '<input id="' + FIELD_ID + '" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" ' +
-      'aria-errormessage="' + ERR_ID + '">' +
-      '<button type="submit" class="pen-nav-submit">Turn on navigator mode</button></div>' +
-      '<p class="pen-nav-error" id="' + ERR_ID + '" role="alert" hidden></p>' +
-      '</form>' +
-      '<div class="pen-nav-lost"><p class="pen-nav-drawer-title">Lost your code or link?</p>' +
-      '<p><a class="no-external" href="' + HELPMAIL + '">Email the PEN team' +
-      '<span class="visually-hidden"> (opens your email app)</span></a>. We will reply with your link.</p></div>';
-    bar.insertBefore(drawerEl, noticeEl);
+  // --- The "get back in" dialog (public view only) ------------------------
+  // A native <dialog> opened with showModal(): the browser holds focus inside
+  // it, closes it on Escape, and makes the page behind inert. It is named by
+  // its heading. Same panel as start.html step 2.
+  var opener = null;
+  var returnFocus = true;
 
-    var input = drawerEl.querySelector("input");
+  function buildOverlay() {
+    ovEl = document.createElement("dialog");
+    ovEl.className = "pen-nav-ov";
+    ovEl.setAttribute("aria-labelledby", TITLE_ID);
+    ovEl.innerHTML =
+      '<div class="pen-nav-ov-band"><div class="pen-nav-ov-band-in">' +
+      '<img src="' + ROOT + 'assets/brand/pen-badge-reversed.svg" alt="" width="48" height="48">' +
+      '<p class="pen-nav-ov-id"><span class="pen-nav-ov-name">PEN</span><br>' +
+      '<span class="pen-nav-ov-sub">Participation Equity Navigator · An initiative of ADA-PARC</span></p>' +
+      '<button type="button" class="pen-nav-ov-close">Close<span class="visually-hidden"> and return to the page</span></button>' +
+      '</div></div>' +
+      '<div class="pen-nav-ov-main"><div class="pen-nav-ov-panel">' +
+      '<h2 class="pen-nav-ov-h" id="' + TITLE_ID + '">Enter your navigator code</h2>' +
+      '<p>Your code is in the email from the PEN team. It lets us record your progress and check-ins.</p>' +
+      '<form class="pen-nav-form" novalidate>' +
+      '<label for="' + FIELD_ID + '">Navigator code</label>' +
+      '<input id="' + FIELD_ID + '" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" ' +
+      'aria-describedby="' + ERR_ID + '">' +
+      '<p class="pen-nav-error" id="' + ERR_ID + '" role="alert" hidden></p>' +
+      '<p class="pen-nav-ov-go"><button type="submit" class="pen-nav-ov-btn"><span>Continue as a navigator</span>' +
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" ' +
+      'stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></p>' +
+      '</form>' +
+      '<p class="pen-nav-ov-links"><button type="button" class="pen-nav-ov-cancel">Cancel</button>' +
+      '<a class="no-external" href="' + HELPMAIL + '">Lost your code? Email the PEN team' +
+      '<span class="visually-hidden"> (opens your email app)</span></a></p>' +
+      '</div></div>';
+    document.body.appendChild(ovEl);
+
+    var input = ovEl.querySelector("input");
     input.addEventListener("input", clearError);
-    drawerEl.querySelector("form").addEventListener("submit", function (e) {
+    ovEl.querySelector("form").addEventListener("submit", function (e) {
       e.preventDefault();
       turnOn(input.value);
     });
-    drawerEl.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { e.stopPropagation(); closeDrawer(true); }
-    });
+    ovEl.querySelector(".pen-nav-ov-close").addEventListener("click", function () { closeOverlay(true); });
+    ovEl.querySelector(".pen-nav-ov-cancel").addEventListener("click", function () { closeOverlay(true); });
+    // Fires when the browser closes it itself (Escape). The other ways out
+    // call afterClose() directly, so the clean-up does not wait on this event.
+    ovEl.addEventListener("close", afterClose);
   }
 
-  function openDrawer() {
-    if (!drawerEl) buildDrawer();
-    drawerEl.hidden = false;
-    var t = toggleBtn();
-    if (t) {
-      t.setAttribute("aria-expanded", "true");
-      t.querySelector(".pen-nav-toggle-text").textContent = "Close";
-    }
-    fit();
-    drawerEl.querySelector("input").focus();
-  }
-
-  function closeDrawer(returnFocus) {
-    if (!drawerEl || drawerEl.hidden) return;
-    drawerEl.hidden = true;
+  // Clean-up after the dialog closes. Safe to run twice.
+  function afterClose() {
+    if (!ovEl || ovEl.open || !document.documentElement.classList.contains("pen-nav-ov-open")) return;
+    document.documentElement.classList.remove("pen-nav-ov-open");
     clearError();
-    var t = toggleBtn();
-    if (t) {
-      t.setAttribute("aria-expanded", "false");
-      t.querySelector(".pen-nav-toggle-text").textContent = "Navigator? Get back in";
-      if (returnFocus) t.focus();
+    ovEl.querySelector("input").value = "";
+    if (returnFocus) restoreFocus();
+    returnFocus = true;
+  }
+
+  // Back to whatever opened the dialog, or, if that is gone or hidden, to a
+  // control that is still there.
+  function restoreFocus() {
+    var el = opener;
+    if (!el || !document.contains(el) || el.closest("[hidden]")) {
+      el = (footEl && !footEl.hidden) ? footEl.querySelector("[data-foot-in]") : toggleBtn();
     }
+    if (el && !el.closest("[hidden]")) el.focus();
+  }
+
+  function openOverlay(from) {
+    if (!ovEl) buildOverlay();
+    if (ovEl.open) return;
+    opener = from || null;
+    returnFocus = true;
+    document.documentElement.classList.add("pen-nav-ov-open");
+    ovEl.showModal();
+    ovEl.scrollTop = 0;
+    ovEl.querySelector("input").focus();
+  }
+
+  function closeOverlay(focusBack) {
+    if (!ovEl || !ovEl.open) return;
+    returnFocus = focusBack;
+    ovEl.close();
+    afterClose();
+  }
+
+  // --- Leaving navigator mode (navigator mode only) ------------------------
+  // Two steps, each with the safe choice first and focused: a large warning,
+  // then "are you sure". Only the second step's button actually exits.
+  function buildExit() {
+    // A native modal <dialog>: full screen, page behind inert, Escape closes.
+    exitEl = document.createElement("dialog");
+    exitEl.className = "pen-nav-exit";
+    exitEl.id = EXIT_ID;
+    exitEl.setAttribute("aria-label", "Exit navigator mode");
+    bar.insertBefore(exitEl, noticeEl);
+    exitEl.addEventListener("close", function () { afterExitClose(true); });
+  }
+
+  function exitStep(n) {
+    var code = esc(window.penNav.code || "");
+    var stay = '<button type="button" class="pen-nav-submit" data-stay>Stay in navigator mode</button>';
+    if (n === 1) {
+      exitEl.innerHTML =
+        '<p class="pen-nav-exit-title" tabindex="-1">Stop. Do you want to exit navigator mode?</p>' +
+        '<p>You are in navigator mode as <span class="pen-nav-code">' + code + '</span>.</p>' +
+        '<p><strong>If you are ' + code + ', stay</strong> unless you are leaving a shared computer. ' +
+        'While you are out of navigator mode, your progress and check-ins do not count toward your code.</p>' +
+        '<p><strong>If you are not ' + code + ', exit</strong>, so nothing you do is recorded under their code.</p>' +
+        '<div class="pen-nav-exit-actions">' + stay +
+        '<button type="button" class="pen-nav-dismiss" data-next>Exit navigator mode</button></div>';
+      exitEl.querySelector("[data-next]").addEventListener("click", function () { exitStep(2); });
+    } else {
+      exitEl.innerHTML =
+        '<p class="pen-nav-exit-title" tabindex="-1">Are you sure?</p>' +
+        '<p>This signs <span class="pen-nav-code">' + code + '</span> out of this browser and ' +
+        '<strong>clears the progress saved here</strong>. To turn navigator mode back on, you will need your code.</p>' +
+        '<div class="pen-nav-exit-actions">' + stay +
+        '<button type="button" class="pen-nav-dismiss" data-go>Yes, exit and clear progress</button></div>';
+      exitEl.querySelector("[data-go]").addEventListener("click", doExit);
+    }
+    exitEl.querySelector("[data-stay]").addEventListener("click", function () { closeExit(true); });
     fit();
+    exitEl.querySelector("[data-stay]").focus();
+  }
+
+  function openExit() {
+    if (!exitEl) buildExit();
+    var b = exitBtn();
+    if (b) { b.setAttribute("aria-expanded", "true"); }
+    document.documentElement.classList.add("pen-nav-ov-open");
+    if (!exitEl.open) exitEl.showModal();
+    exitStep(1);
+  }
+
+  function closeExit(returnFocus) {
+    if (!exitEl || !exitEl.open) return;
+    exitEl.close();
+    afterExitClose(returnFocus);
+  }
+
+  function afterExitClose(returnFocus) {
+    if (!exitEl || exitEl.open) return;
+    document.documentElement.classList.remove("pen-nav-ov-open");
+    exitEl.innerHTML = "";
+    var b = exitBtn();
+    if (b) { b.setAttribute("aria-expanded", "false"); if (returnFocus) b.focus(); }
+  }
+
+  function doExit() {
+    EXIT_CLEARS.forEach(function (k) {
+      try { window.localStorage.removeItem(k); } catch (e) {}
+    });
+    window.location.assign(ROOT + "start.html?exited=1");
   }
 
   function clearError() {
-    if (!drawerEl) return;
-    var err = drawerEl.querySelector(".pen-nav-error");
+    if (!ovEl) return;
+    var err = ovEl.querySelector(".pen-nav-error");
     err.hidden = true;
     err.textContent = "";
-    drawerEl.querySelector("input").removeAttribute("aria-invalid");
+    ovEl.querySelector("input").removeAttribute("aria-invalid");
   }
 
   function showError(msg) {
-    var err = drawerEl.querySelector(".pen-nav-error");
-    var input = drawerEl.querySelector("input");
+    var err = ovEl.querySelector(".pen-nav-error");
+    var input = ovEl.querySelector("input");
     err.textContent = msg;
     err.hidden = false;
     input.setAttribute("aria-invalid", "true");
@@ -288,6 +492,8 @@
     var saved = write(c);
     window.penNav.code = c;
     window.penNav.active = true;
+    setBarHidden(false);
+    closeOverlay(false);
     paintStatus();
     showNotice(saved
       ? 'Navigator mode is on. Your code is <span class="pen-nav-code">' + esc(c) + "</span>."
