@@ -38,11 +38,14 @@
   // --- Settings: the only part to edit when the real form exists -------
   var SETTINGS = {
     // The check-in form: a path from the site root, or a full https:// address.
-    form: "demo/checkin.html",
-    // Address parameters PEN adds to the form link. REDCap pre-fills a field
-    // from a parameter with that field's name, so match these to the form.
-    // Set returnTo to "" if the form's redirect is fixed in the form itself.
-    fields: { code: "code", item: "item", returnTo: "return" },
+    // Qualtrics (scripts/qualtrics/README.md): reads code and item into
+    // embedded data, and its End of Survey redirect sends people back with
+    // ?checkin=<item>&code=<code>. The stand-in is "demo/checkin.html".
+    form: "https://uic.ca1.qualtrics.com/jfe/form/SV_d42CNL3cFQJQYZ0",
+    // Address parameters PEN adds to the form link, matching the form's
+    // embedded data field names. Set returnTo to "" if the form's redirect is
+    // fixed in the form itself (Qualtrics: it is).
+    fields: { code: "code", item: "item", returnTo: "" },
     // Where Submit sends people: "same page" (back where they left), or a
     // path from the site root such as "index.html" for one fixed page.
     returnTo: "same page",
