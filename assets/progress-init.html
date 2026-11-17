@@ -440,7 +440,7 @@
       var size = parseFloat(window.getComputedStyle(nameEl).fontSize);
       while (content.scrollHeight > content.clientHeight + 1 && size > 30) {
         size -= 2;
-        nameEl.style.fontSize = size + "px";
+        nameEl.style.fontSize = "calc(" + size + " * var(--cu))";
       }
     }
 
@@ -493,12 +493,35 @@
   // the browser a real render pass of the current DOM before entering the
   // print pipeline, rather than calling window.print() synchronously.
   window.penPrintCertificate = function () {
+    toLightForPrint();
     window.requestAnimationFrame(function () {
       window.requestAnimationFrame(function () {
         window.print();
       });
     });
   };
+
+  // The certificate prints in the light theme whatever the reader chose for
+  // the screen: a dark page can print as a dark or blank sheet. Switched for
+  // the length of the print and put back afterwards. beforeprint also covers
+  // the browser's own Print command, not only the button.
+  var savedTheme = null;
+  function toLightForPrint() {
+    var r = document.documentElement;
+    if (savedTheme === null) { savedTheme = r.getAttribute("data-pen-theme") || "light"; r.setAttribute("data-pen-theme", "light"); }
+    var p = document.querySelector(".pen-display-panel");
+    if (p && p.open && p.close) { try { p.close(); } catch (e) {} }
+  }
+  function fromLightForPrint() {
+    if (savedTheme !== null) { document.documentElement.setAttribute("data-pen-theme", savedTheme); savedTheme = null; }
+  }
+  window.addEventListener("beforeprint", function () { if (document.querySelector(".cert-paper")) toLightForPrint(); });
+  window.addEventListener("afterprint", fromLightForPrint);
+  try {
+    var printMq = window.matchMedia("print");
+    var onPrintChange = function (e) { if (!e.matches) fromLightForPrint(); };
+    if (printMq.addEventListener) printMq.addEventListener("change", onPrintChange); else if (printMq.addListener) printMq.addListener(onPrintChange);
+  } catch (e) {}
 
   // --- Reset control (on How to Use / Help) ------------------------
   function initReset() {

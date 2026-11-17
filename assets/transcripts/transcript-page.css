@@ -419,18 +419,47 @@ h1:focus { outline: none; }
 :root[data-pen-theme="contrast"] .pen-display-button:hover { background: var(--pen-hover-fill); color: var(--pen-on-hover-fill); border-color: var(--pen-hover-edge); }
 :root[data-pen-theme="contrast"] .pen-display-opt input:hover + span { outline: 3px solid var(--pen-ink); outline-offset: -3px; }
 
-/* ---- Print: the transcript only, in black on white, with where it came from. ---- */
+/* ---- Print: the transcript only, in black on white, with where it came from. ----
+   Print must not depend on the reader's screen theme. The dark theme sets
+   color-scheme: dark and flips every token, and a browser's print or "Save as
+   PDF" path can then paint a dark or empty canvas, so the saved file opens as
+   a blank page. So everything here is a literal color, color-scheme is forced
+   light, and anything that is fixed, clipped, animated or scrolling on screen
+   is put back into normal flow. The script also switches the page to the
+   light theme for the length of the print (see data-tp-print). */
 @media print {
-  html { font-size: 11pt; }
-  body { background: var(--pen-white); color: var(--pen-black); }
-  .skip, .tp-tools, .pen-display { display: none !important; }
-  .tp-band { background: none; color: var(--pen-black); border-bottom: 1px solid var(--pen-black); }
-  .tp-band img { display: none; }
-  .tp-band-sub { color: var(--pen-black); }
-  .tp-wrap { max-width: none; padding: 0; }
+  :root, :root[data-pen-theme] { color-scheme: light; }
+  @page { margin: 18mm 16mm; }
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  html { font-size: 11pt !important; }
+  body { font-family: Georgia, 'Times New Roman', serif; line-height: 1.5; letter-spacing: normal; word-spacing: normal; }
+  *, *::before, *::after {
+    animation: none !important; transition: none !important;
+    opacity: 1 !important; filter: none !important; text-shadow: none !important; box-shadow: none !important;
+  }
+  .skip, .tp-tools, .pen-display, .pen-display-panel, dialog { display: none !important; }
+  main, .tp-wrap, .tp-head, .tp-read, .tp-read p {
+    display: block !important; visibility: visible !important; position: static !important;
+    height: auto !important; max-height: none !important; overflow: visible !important;
+  }
+  .tp-band { background: none !important; color: #000 !important; border-bottom: 1px solid #000; }
+  .tp-band-in { display: block !important; padding: 0 0 0.4rem; }
+  .tp-band img { display: none !important; }
+  .tp-band-sub { color: #000 !important; }
+  .tp-wrap { max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; }
   .tp-head { padding-top: 1rem; }
-  .tp-read { border: 0; padding: 0; background: none; }
-  .tp-read p { max-width: none; }
-  .tp-foot { padding: 1rem 0 0; border-top: 1px solid var(--pen-black); }
-  .tp-printsrc { display: block; margin: 0; font-size: 0.9rem; }
+  h1 { color: #000 !important; font-size: 20pt; break-after: avoid; }
+  .tp-read { border: 0 !important; padding: 0 !important; background: none !important; color: #000 !important; }
+  .tp-read p { max-width: none !important; margin: 0 0 0.9em !important; color: #000 !important; line-height: 1.5 !important; orphans: 3; widows: 3; }
+  .tp-foot { display: block !important; padding: 1rem 0 0 !important; border-top: 1px solid #000; }
+  .tp-printsrc { display: block !important; margin: 0; font-size: 0.9rem; color: #000 !important; }
+  a { color: #000 !important; }
 }

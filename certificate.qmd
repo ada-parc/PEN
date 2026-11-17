@@ -37,6 +37,7 @@ choose a layout, then print or save this page as a PDF to keep your certificate.
     <label><input type="radio" name="pen-cert-layout" value="portrait" data-pen-cert-layout> Portrait</label>
   </fieldset>
   <button type="button" onclick="penPrintCertificate()" class="btn btn-primary">Print or save as PDF</button>
+  <p class="certificate-hint">The certificate scales to fit the page. For a full-page result, choose the same orientation in the print window and set Margins to None.</p>
 </div>
 
 <div class="cert-stage" data-pen-cert-stage>
