@@ -183,6 +183,7 @@ format:
       - assets/icons.html
       - assets/display-init.html
       - assets/gate-init.html
+      - assets/mode-init.html
     include-after-body:
       - assets/navbar-brand.html
       - assets/breadcrumb-margin.html

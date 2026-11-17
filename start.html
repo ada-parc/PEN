@@ -161,7 +161,6 @@
       <span id="current-text"></span>
       <button class="linkbtn" type="button" id="reset">Start over</button>
     </p>
-    <p class="notice" id="exited" role="status" hidden>You have exited navigator mode in this browser. Your saved progress here was cleared.</p>
     <p class="notice" id="nostore" role="status" hidden>Your browser is not saving choices, so you may be asked again on the next page.</p>
   </section>
 
@@ -241,14 +240,6 @@
     del(NAV_KEY); del(GATE_KEY); paintCurrent(); $("h-choose").focus();
   });
   if (!storageWorks()) $("nostore").hidden = false;
-  try {
-    var q = new URLSearchParams(location.search);
-    if (q.has("exited")) {
-      $("exited").hidden = false;
-      q.delete("exited");
-      history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
-    }
-  } catch (e) {}
   paintCurrent();
 
   // --- Views, switched by hash so Back works ----------------------------

@@ -1,0 +1,45 @@
+<!--
+  Which mode a page is in, set before first paint so the right copy shows
+  with no flash. Sets data-pen-mode="navigator" or "public" on <html>; the
+  rules that act on it are `[data-mode-only]` in pen.scss. With no
+  JavaScript the attribute is never set and both versions show, each under
+  its own heading.
+
+  This early read only checks that a saved navigator code exists.
+  assets/navigator-init.html then confirms it and keeps the attribute current
+  when someone enters or exits navigator mode (window.penMode.set). Also keeps
+  the "On this page" list in step: an entry whose section is hidden is hidden
+  too. Loaded via `include-in-header` in _quarto.yml.
+-->
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var active = false;
+  try {
+    var o = JSON.parse(window.localStorage.getItem("pen:nav:v1") || "null");
+    active = Boolean(o && typeof o.code === "string" && o.code);
+  } catch (e) {}
+  root.setAttribute("data-pen-mode", active ? "navigator" : "public");
+
+  function syncToc() {
+    var links = document.querySelectorAll('#TOC a[href^="#"], nav[role="doc-toc"] a[href^="#"]');
+    for (var i = 0; i < links.length; i++) {
+      var id = links[i].getAttribute("href").slice(1);
+      var target = id ? document.getElementById(id) : null;
+      var item = links[i].closest("li");
+      if (!target || !item) continue;
+      item.hidden = target.closest("[data-mode-only]") !== null &&
+        window.getComputedStyle(target.closest("[data-mode-only]")).display === "none";
+    }
+  }
+
+  window.penMode = {
+    set: function (isNavigator) {
+      root.setAttribute("data-pen-mode", isNavigator ? "navigator" : "public");
+      syncToc();
+    }
+  };
+  document.addEventListener("DOMContentLoaded", syncToc);
+})();
+</script>

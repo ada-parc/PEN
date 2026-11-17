@@ -233,6 +233,8 @@
   function exitBtn() { return statusEl.querySelector(".pen-nav-exit-btn"); }
 
   function paintStatus() {
+    // Keep the page copy that depends on mode (assets/mode-init.html) in step.
+    if (window.penMode) window.penMode.set(Boolean(window.penNav.active));
     if (window.penNav.active) {
       closeOverlay(false);
       bar.setAttribute("aria-label", "Navigator mode");
@@ -423,6 +425,7 @@
       exitEl.querySelector("[data-next]").addEventListener("click", function () { exitStep(2); });
     } else {
       exitEl.innerHTML =
+        '<p class="pen-nav-exit-kicker">Final Warning</p>' +
         '<p class="pen-nav-exit-title" tabindex="-1">Are you sure?</p>' +
         '<p>This signs <span class="pen-nav-code">' + code + '</span> out of this browser and ' +
         '<strong>clears the progress saved here</strong>. To turn navigator mode back on, you will need your code.</p>' +
@@ -462,7 +465,7 @@
     EXIT_CLEARS.forEach(function (k) {
       try { window.localStorage.removeItem(k); } catch (e) {}
     });
-    window.location.assign(ROOT + "start.html?exited=1");
+    window.location.assign(ROOT + "start.html");
   }
 
   function clearError() {
