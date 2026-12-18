@@ -150,7 +150,7 @@ website:
       <ul class="pen-footer-links">
       <li><a href="/accessibility.html">Accessibility</a></li>
       <li><a href="/help.html">Help</a></li>
-      <li><a href="mailto:hammel@uic.edu?subject=PEN%20site%20question" class="no-external">Contact<span class="visually-hidden"> (opens your email app)</span></a></li>
+      <li><a href="mailto:hammel@uic.edu,adaparc@uic.edu?subject=PEN%20site%20question" class="no-external">Contact<span class="visually-hidden"> (opens your email app)</span></a></li>
       </ul>
       </nav>
       </div>

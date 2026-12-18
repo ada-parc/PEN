@@ -101,5 +101,5 @@ test against it.
 
 <p class="a11y-ask">Tell us which page, what you were using (browser, screen reader, or keyboard only), and what happened.</p>
 
-[Email us about a barrier](mailto:hammel@uic.edu?subject=PEN%20accessibility%20barrier&body=Page%3A%20%0ABrowser%20or%20assistive%20technology%3A%20%0AWhat%20happened%3A%20){.a11y-btn-inverse}
+[Email us about a barrier](mailto:hammel@uic.edu,adaparc@uic.edu?subject=PEN%20accessibility%20barrier&body=Page%3A%20%0ABrowser%20or%20assistive%20technology%3A%20%0AWhat%20happened%3A%20){.a11y-btn-inverse}
 :::

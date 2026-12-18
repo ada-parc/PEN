@@ -261,7 +261,7 @@
     var u = new URL(ret, window.location.href);
     if (u.origin === window.location.origin) back = u;
   } catch (e) {}
-  if (!back || !/^module-\d{2}$/.test(item) || !/^N-\d{3}-\d$/.test(code)) {
+  if (!back || !/^module-\d{2}$/.test(item) || !/^N\d{3}[A-Z]$/.test(code)) {
     var card = document.getElementById("card");
     card.classList.add("error");
     card.innerHTML = '<h1>This check-in link is missing its details</h1>' +
