@@ -31,7 +31,7 @@
     ls.removeItem("pen:gate:test");
 
     var nav = JSON.parse(ls.getItem("pen:nav:v1") || "null");
-    if (nav && typeof nav.code === "string" && /^N-\d{3}-\d$/.test(nav.code)) return;
+    if (nav && typeof nav.code === "string" && /^N\d{3}[A-Z]$/.test(nav.code)) return;
     var gate = JSON.parse(ls.getItem("pen:gate:v1") || "null");
     if (gate && gate.choice === "public") return;
 

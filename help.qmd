@@ -155,11 +155,11 @@ PEN remembers your choice in this browser.
 <summary>I am a PEN navigator, but the bar says Public view.</summary>
 
 Choose **Navigator? Get back in** in the bar, type the navigator code from your
-email (it looks like N-014-7), and choose **Continue as a navigator**. You can
+email (it looks like N014A), and choose **Continue as a navigator**. You can
 also open your personal navigator link again. If you hid the bar, use the same
 button at the top of the footer.
 
-Lost the email or the code? [Email the PEN team](mailto:hammel@uic.edu?subject=PEN%20navigator%20link)
+Lost the email or the code? [Email the PEN team](mailto:hammel@uic.edu,adaparc@uic.edu?subject=PEN%20navigator%20link)
 and we will send your link again.
 
 </details>
@@ -174,7 +174,7 @@ Tell us which page, what you were using (browser, screen reader, or keyboard
 only), and what happened.
 :::
 
-[Email us about a problem](mailto:hammel@uic.edu?subject=PEN%20site%20issue&body=Page%3A%20%0ABrowser%20or%20assistive%20technology%3A%20%0AWhat%20happened%3A%20){.btn .btn-primary role="button"}
+[Email us about a problem](mailto:hammel@uic.edu,adaparc@uic.edu?subject=PEN%20site%20issue&body=Page%3A%20%0ABrowser%20or%20assistive%20technology%3A%20%0AWhat%20happened%3A%20){.btn .btn-primary role="button"}
 
 ## Glossary {#glossary}
 

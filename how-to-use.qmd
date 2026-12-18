@@ -10,7 +10,7 @@ description: "What a module involves, how it's organized, and how your progress 
 <h2 id="navigator-brief">For PEN navigators</h2>
 <p class="mode-brief-sub">Five things to know while you are in navigator mode.</p>
 <ol>
-<li><strong>Your code is on every page.</strong> The bar under the menu shows <strong>Navigator mode</strong> and your code, like N-014-7. If it says <strong>Public view</strong> instead, your progress and check-ins do not count toward your code.</li>
+<li><strong>Your code is on every page.</strong> The bar under the menu shows <strong>Navigator mode</strong> and your code, like N014A. If it says <strong>Public view</strong> instead, your progress and check-ins do not count toward your code.</li>
 <li><strong>Check in after each module.</strong> When you finish a module, PEN asks you to send a short check-in to the PEN team, with your code and the module already filled in.</li>
 <li><strong>Your progress stays in this browser.</strong> On a new device or browser, open your personal navigator link once, then use <strong>Mark complete</strong> again on the units you did. Checking in twice is fine.</li>
 <li><strong>On a shared computer, exit when you are done.</strong> Choose <strong>Not you? Exit</strong> in the bar. It signs your code out and clears the progress saved there.</li>

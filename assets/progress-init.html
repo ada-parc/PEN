@@ -555,8 +555,8 @@
   // When a navigator finishes a module, and when the certificate unlocks
   // (the last module finishes, not when it is printed), this calls
   // window.penRecord(event) and fires a `pen:record` event on window:
-  //   { type: "module", module: "02", code: "N-014-9", at: <ISO time> }
-  //   { type: "certificate", code: "N-014-9", at: <ISO time> }
+  //   { type: "module", module: "02", code: "N014U", at: <ISO time> }
+  //   { type: "certificate", code: "N014U", at: <ISO time> }
   // `at` is when the module (or the last module) was finished. Each event
   // fires once per code: pen:record:v1 keeps { code: { "module-02": iso,
   // certificate: iso } } with the time it fired. Resetting progress keeps

@@ -4,7 +4,7 @@
 
   Step 1 asks "Which are you?" with two large choices. A navigator goes on to
   step 2 and types their personal code (the same check as
-  assets/navigator-init.html: "N-", three digits, one Damm check digit).
+  assets/navigator-init.html: "N", three digits, one check letter).
   A public visitor goes straight in. Steps are views of this one page,
   switched by the address hash (#navigator), so Back works.
 
@@ -178,7 +178,7 @@
       </form>
       <p class="links">
         <button class="linkbtn" type="button" id="back">Back</button>
-        <a href="mailto:hammel@uic.edu?subject=PEN%20navigator%20link">Lost your code? Email the PEN team</a>
+        <a href="mailto:hammel@uic.edu,adaparc@uic.edu?subject=PEN%20navigator%20link">Lost your code? Email the PEN team</a>
       </p>
     </div>
   </section>
@@ -189,18 +189,11 @@
   "use strict";
   var NAV_KEY = "pen:nav:v1", GATE_KEY = "pen:gate:v1";
 
-  var DAMM = [
-    [0,3,1,7,5,9,8,6,4,2],[7,0,9,2,1,5,4,8,6,3],[4,2,0,6,8,7,1,3,5,9],
-    [1,7,5,0,9,8,3,4,2,6],[6,1,2,3,0,4,5,9,7,8],[3,6,7,4,2,0,9,5,8,1],
-    [5,8,6,9,7,2,0,1,3,4],[8,9,4,5,3,6,2,0,1,7],[9,4,3,8,6,1,7,2,0,5],
-    [2,5,8,1,4,3,6,7,9,0]];
-  function damm(d) { var i = 0; for (var k = 0; k < d.length; k++) i = DAMM[i][+d.charAt(k)]; return i; }
   // Same rule as assets/navigator-init.html.
   function normalize(raw) {
-    var s = String(raw || "").toUpperCase().replace(/\s/g, "").replace(/[‐-―−]/g, "-");
-    var m = /^N-?(\d{3})-?(\d)$/.exec(s);
-    if (!m || damm(m[1] + m[2]) !== 0) return null;
-    return "N-" + m[1] + "-" + m[2];
+    var s = String(raw || "").toUpperCase().replace(/[\s‐-―−-]/g, "");
+    var m = /^N(\d{3})([A-Z])$/.exec(s);
+    return m && "ACDEFGHJKMNPRTUVWXY".charAt(+m[1] % 19) === m[2] ? s : null;
   }
 
   function get(k) { try { return JSON.parse(window.localStorage.getItem(k) || "null"); } catch (e) { return null; } }
