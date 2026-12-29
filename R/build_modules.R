@@ -606,8 +606,10 @@ build_breadcrumb <- function(crumbs) {
 # The "Up next" part of a completed unit, inside the "Mark unit complete"
 # box (shown by assets/progress-init.html once the unit is marked complete).
 # The link is the next unit when there is one; on a module's
-# last unit it points at the module overview, and the script swaps in the
-# certificate link instead when the whole series is done (data-cert-href).
+# last unit it moves on to the next module (the certificate after the last
+# one). The script swaps in the certificate link once the whole series is done
+# (data-cert-href), or the first unfinished module if the last module ends
+# with units still open.
 build_after_complete <- function(label, title, href, last) {
   sprintf(paste0(
     "<div class=\"after-complete\" data-pen-after-complete%s>\n",
@@ -702,7 +704,8 @@ for (i in seq_len(n)) {
       build_after_complete("Up next", sprintf("Unit %s: %s", unit_letter(j + 1), unext$title), unext$href, FALSE)
     } else {
       build_after_complete(sprintf("You have finished the last unit in Module %d.", i),
-                           sprintf("Back to the Module %d overview", i), overview$href, TRUE)
+                           if (i < n) sprintf("Go to Module %d: %s", i + 1, mtitle(i + 1)) else "Get your certificate",
+                           if (i < n) mod_next$href else "../certificate.qmd", TRUE)
     }
 
     # Units whose videos carry their own on-page transcripts (below each
@@ -773,6 +776,13 @@ manifest_html <- paste0(
   "// not part of progress tracking.\n",
   "window.penManifest = {\n",
   paste(manifest_entries, collapse = ",\n"),
+  "\n};\n",
+  "// Module id -> title, for a unit page's link to another module.\n",
+  "window.penModuleTitles = {\n",
+  paste(vapply(seq_len(n), function(k) {
+    sprintf('  "%s": "%s"', modules[[k]]$id %||% sprintf("%02d", k),
+            gsub('"', '\\"', mtitle(k), fixed = TRUE))
+  }, character(1)), collapse = ",\n"),
   "\n};\n",
   "</script>\n"
 )

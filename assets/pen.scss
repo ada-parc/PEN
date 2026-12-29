@@ -2924,9 +2924,6 @@ body {
   // can push it onto a second page.
   body:has(.cert-paper) *:has(.cert-paper) > *:not(:has(.cert-paper)):not(.cert-paper),
   body:has(.cert-paper) > *:not(:has(.cert-paper)):not(.cert-paper) { display: none !important; }
-  // The page is exactly the page: clipping stops a rounding sliver from
-  // making a blank second page.
-  :root:has(.cert-paper), :root:has(.cert-paper) body { height: 100vh !important; overflow: hidden !important; }
   body:has(.cert-paper) *:has(.cert-paper) {
     display: block !important;
     position: static !important;
@@ -2942,19 +2939,20 @@ body {
     background: none !important;
     box-shadow: none !important;
   }
-  .cert-stage { height: auto !important; margin: 0 !important; }
+  // The stage is the width the page really offers; the sheet measures it.
+  .cert-stage { height: auto !important; margin: 0 !important; container-type: inline-size; }
   // Still locked: the browser's own Print command must not produce a
   // certificate (the flattening above would otherwise reveal it).
   body:has(.cert-paper) [data-pen-certificate-body].is-hidden { display: none !important; }
   // No name typed: print an empty line, not the placeholder.
   .cert-paper.is-unnamed .cert-name { color: transparent; }
-  // The sheet is sized from the page it is given, not from fixed pixels: one
-  // design unit is the largest that lets the whole sheet fit both the width
-  // and the height of the page. So a browser that ignores @page size, or adds
-  // its own margins, still prints the complete sheet, scaled, with no print
-  // settings to change. Where @page size is honoured it fills the page.
-  .cert-paper { --cu: calc(min(100vw, 100vh * 0.7727) / 816); }
+  // The sheet is sized from the printed page's width, never above letter width.
+  // Not vw or vh, and no height on the page: Safari measures those from the
+  // browser window, which made the sheet spill onto a second page.
+  // Flat stock in print: Safari's PDF turns the see-through shading solid black.
   .cert-paper {
+    --cu: calc(min(100cqw, 8.5in) / 816);
+    background: #FAF5EA;
     position: relative !important;
     top: auto;
     left: auto;

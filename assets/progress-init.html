@@ -122,9 +122,19 @@
         afterLabel.textContent = "You have completed the training.";
         afterLink.textContent = "Get your certificate";
         afterLink.setAttribute("href", afterLink.getAttribute("data-cert-href"));
-      } else if (moduleDone(state, mid)) {
+        return;
+      }
+      if (moduleDone(state, mid)) {
         afterLabel.textContent = "Every unit in this module is complete.";
       }
+      // After the last module the certificate is still locked if units were
+      // skipped, so send the visitor to the first module with units open.
+      var moduleIds = Object.keys(manifest).sort();
+      if (mid !== moduleIds[moduleIds.length - 1]) return;
+      var open = moduleIds.filter(function (m) { return !moduleDone(state, m); })[0];
+      if (!open) return;
+      afterLink.textContent = "Go to Module " + Number(open) + ": " + (window.penModuleTitles || {})[open];
+      afterLink.setAttribute("href", "module-" + open + ".html");
     }
 
     function paint() {
