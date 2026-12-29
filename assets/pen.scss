@@ -346,10 +346,17 @@ footer.footer {
   }
 }
 
-// Quarto sets inline display:inline-block when it shows the pill.
-#quarto-back-to-top[style*="inline-block"],
-#quarto-back-to-top[style*="block"] {
-  display: inline-flex !important;
+// Quarto sets inline display:inline-block when it shows the pill. Screen only:
+// on paper this !important rule outranked the print rules and the pill printed
+// on the certificate.
+@media screen {
+  #quarto-back-to-top[style*="inline-block"],
+  #quarto-back-to-top[style*="block"] {
+    display: inline-flex !important;
+  }
+}
+@media print {
+  #quarto-back-to-top { display: none !important; }
 }
 
 @keyframes pen-top-in {
@@ -2452,37 +2459,14 @@ body {
   }
 }
 
-// Layout choice beside the name field: two native radios in a fieldset.
 .certificate-hint {
   flex: 1 1 100%;
   margin: 0;
   font-size: var(--pen-text-sm);
 }
 
-.certificate-layout {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  legend {
-    float: left;
-    width: 100%;
-    margin: 0 0 0.35rem;
-    font-size: 1rem;
-    font-weight: 700;
-  }
-  label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 44px;
-    margin-right: 1.25rem;
-    font-weight: 400;
-  }
-  input { width: 1.2rem; height: 1.2rem; accent-color: var(--pen-accent); }
-}
-
 // The certificate sheet. Laid out at real letter size (96px per inch,
-// landscape 11 x 8.5in or portrait 8.5 x 11in) and scaled on screen to the
+// portrait 8.5 x 11in) and scaled on screen to the
 // column by assets/progress-init.html (initCertificate), so what you see is
 // what prints. On a phone it is a scaled preview of a document, the one
 // place on the site where text renders below 16px; the same words are also
@@ -2523,8 +2507,8 @@ body {
   left: 0;
   transform-origin: 0 0;
   box-sizing: border-box;
-  width: calc(1056 * var(--cu));
-  height: calc(816 * var(--cu));
+  width: calc(816 * var(--cu));
+  height: calc(1056 * var(--cu));
   color: var(--pen-navy);
   background:
     radial-gradient(ellipse at center, rgba(255, 255, 255, 0) 55%, #EFE6D2 130%),
@@ -2532,15 +2516,15 @@ body {
     #FAF5EA;
   box-shadow: 0 calc(1 * var(--cu)) calc(2 * var(--cu)) rgba(27, 42, 59, 0.12), 0 calc(8 * var(--cu)) calc(28 * var(--cu)) rgba(27, 42, 59, 0.18);
   text-align: center;
+  // A fixed-size document: the reader's "roomy" spacing would push the
+  // signatures off the page, so it applies to the page around it only.
+  letter-spacing: normal;
+  word-spacing: normal;
 
-  &.is-portrait { width: calc(816 * var(--cu)); height: calc(1056 * var(--cu)); }
   p { margin: 0; }
 
   // Frame art
   .cert-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .cert-frame-portrait { display: none; }
-  &.is-portrait .cert-frame-landscape { display: none; }
-  &.is-portrait .cert-frame-portrait { display: block; }
   .cert-hair { fill: none; stroke: var(--pen-navy); stroke-width: 0.7; }
   .cert-rule-heavy { fill: none; stroke: var(--pen-navy); stroke-width: 2.5; }
   .cert-rule-thin { fill: none; stroke: var(--pen-navy); stroke-width: 0.8; }
@@ -2549,122 +2533,123 @@ body {
 
   .cert-content {
     position: absolute;
-    inset: calc(92 * var(--cu)) calc(120 * var(--cu)) calc(72 * var(--cu));
+    inset: calc(112 * var(--cu)) calc(96 * var(--cu)) calc(68 * var(--cu));
     display: flex;
     flex-direction: column;
     align-items: center;
   }
-  &.is-portrait .cert-content { inset: calc(108 * var(--cu)) calc(96 * var(--cu)) calc(88 * var(--cu)); }
-
   .cert-org {
     font-family: "Cinzel", Georgia, serif;
-    font-weight: 600;
-    font-size: calc(14.6667 * var(--cu));
-    letter-spacing: 0.32em;
+    font-weight: 700;
+    font-size: calc(15 * var(--cu));
+    letter-spacing: 0.13em;
     color: var(--pen-brick);
   }
   // The sheet's own heading. h2, so the page keeps one h1 ("Your
   // certificate", the title block). Set here, not by the sitewide h2.
   .cert-title {
-    margin: calc(16 * var(--cu)) 0 0;
+    margin: calc(30 * var(--cu)) 0 0;
     padding: 0;
     border: 0;
     color: var(--pen-navy);
-    line-height: 1;
+    font-family: "Cinzel", Georgia, serif;
+    line-height: 1.15;
+    text-transform: uppercase;
   }
   .cert-title-main {
     display: block;
-    font-family: "Cinzel", Georgia, serif;
     font-weight: 700;
-    font-size: calc(72 * var(--cu));
-    letter-spacing: 0.08em;
+    font-size: calc(54 * var(--cu));
+    letter-spacing: 0.09em;
   }
   .cert-title-sub {
     display: block;
-    margin-top: calc(6 * var(--cu));
-    font-family: "Cormorant Garamond", Georgia, serif;
-    font-style: italic;
     font-weight: 600;
-    font-size: calc(37.3333 * var(--cu));
+    font-size: calc(20 * var(--cu));
+    letter-spacing: 0.3em;
   }
-  .cert-flourish { margin: calc(12 * var(--cu)) 0; }
+  .cert-flourish { flex: none; margin: calc(14 * var(--cu)) 0 calc(24 * var(--cu)); }
   .cert-flourish-line { stroke: var(--pen-brick); stroke-width: 1.2; }
   .cert-flourish-mark { fill: var(--pen-brick); }
   .cert-certifies {
     font-family: "EB Garamond", Georgia, serif;
     font-style: italic;
-    font-size: calc(18.6667 * var(--cu));
+    font-size: calc(21 * var(--cu));
   }
   .cert-name {
-    min-width: 62%;
-    margin-top: calc(4 * var(--cu));
+    min-width: 74%;
+    margin-top: calc(18 * var(--cu));
     padding: 0 calc(36 * var(--cu)) calc(6 * var(--cu));
     border-bottom: calc(1.25 * var(--cu)) solid var(--pen-navy);
     font-family: "Cormorant Garamond", Georgia, serif;
     font-style: italic;
     font-weight: 600;
-    font-size: calc(64 * var(--cu));
+    font-size: calc(58 * var(--cu));
     line-height: 1.1;
     overflow-wrap: anywhere;
   }
-  &.is-portrait .cert-name { min-width: 80%; font-size: calc(58.6667 * var(--cu)); }
   .cert-statement {
-    max-width: calc(700 * var(--cu));
-    margin-top: calc(20 * var(--cu));
+    margin-top: calc(18 * var(--cu));
     font-family: "EB Garamond", Georgia, serif;
-    font-size: calc(20 * var(--cu));
+    font-size: calc(21 * var(--cu));
     line-height: 1.45;
   }
-  &.is-portrait .cert-statement { max-width: calc(560 * var(--cu)); margin-top: calc(28 * var(--cu)); }
-
-  // Signature, seal, date. Landscape: one row. Portrait: seal on top, then
-  // signature and date side by side.
-  .cert-bottom {
-    display: grid;
-    grid-template-columns: 1fr calc(170 * var(--cu)) 1fr;
-    grid-template-areas: "signer seal when";
-    gap: calc(28 * var(--cu));
-    align-items: end;
-    width: 100%;
-    margin-top: auto;
-  }
-  &.is-portrait .cert-bottom {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas: "seal seal" "signer when";
-    row-gap: calc(36 * var(--cu));
-    column-gap: calc(48 * var(--cu));
-  }
-  .cert-signer { grid-area: signer; }
-  .cert-when { grid-area: when; }
-  .cert-seal { grid-area: seal; justify-self: center; width: calc(170 * var(--cu)); height: calc(188 * var(--cu)); }
-  // Left empty for the signature until the client supplies it.
-  .cert-sig-space { height: calc(58 * var(--cu)); }
-  .cert-sig-line { padding-top: calc(6 * var(--cu)); border-top: calc(1.25 * var(--cu)) solid var(--pen-navy); }
-  .cert-sig-name {
-    font-family: "EB Garamond", Georgia, serif;
-    font-weight: 500;
-    font-size: calc(17.3333 * var(--cu));
-    line-height: 1.5;
-  }
-  // The date has no name line under its rule, so lift it by one, to keep
-  // both rules level.
-  .cert-when { padding-bottom: calc(26 * var(--cu)); }
-  .cert-sig-label {
-    font-family: "Cinzel", Georgia, serif;
-    font-weight: 600;
-    font-size: calc(11.3333 * var(--cu));
-    letter-spacing: 0.16em;
-  }
   .cert-date-val {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    height: calc(58 * var(--cu));
-    padding-bottom: calc(4 * var(--cu));
+    margin-top: calc(28 * var(--cu));
     font-family: "Cormorant Garamond", Georgia, serif;
     font-style: italic;
     font-weight: 600;
-    font-size: calc(25.3333 * var(--cu));
+    font-size: calc(24 * var(--cu));
+    line-height: 1.2;
+  }
+  .cert-date-label, .cert-sig-role { line-height: 1.3; }
+  .cert-date-label {
+    font-family: "Cinzel", Georgia, serif;
+    font-weight: 600;
+    font-size: calc(11 * var(--cu));
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  // The seal takes the space between the date and the signatures. It does not
+  // shrink, so a long name is what steps down (fitName).
+  .cert-seal-slot {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cert-seal-std { width: calc(190 * var(--cu)); height: calc(210 * var(--cu)); }
+  .cert-seal-nav { display: none; width: calc(262 * var(--cu)); height: calc(262 * var(--cu)); }
+  &.is-navigator .cert-seal-std { display: none; }
+  &.is-navigator .cert-seal-nav { display: block; }
+
+  .cert-signers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: calc(64 * var(--cu));
+    width: 100%;
+  }
+  // Left empty for the signature until the client supplies it.
+  .cert-sig-space { height: calc(48 * var(--cu)); }
+  .cert-sig-line { padding-top: calc(5 * var(--cu)); border-top: calc(1.25 * var(--cu)) solid var(--pen-navy); }
+  .cert-sig-name {
+    font-family: "EB Garamond", Georgia, serif;
+    font-weight: 500;
+    font-size: calc(20 * var(--cu));
+    line-height: 1.3;
+  }
+  .cert-sig-role {
+    font-family: "EB Garamond", Georgia, serif;
+    font-size: calc(15 * var(--cu));
+  }
+  // Holds its height with no code, so both sheets line up.
+  .cert-code-row {
+    min-height: calc(30 * var(--cu));
+    padding-top: calc(10 * var(--cu));
+    font-family: "EB Garamond", Georgia, serif;
+    font-size: calc(15 * var(--cu));
+    line-height: 1.3;
   }
 
   // Seal
@@ -2680,12 +2665,13 @@ body {
     fill: #FAF5EA;
   }
 
-  .cert-foot {
-    margin-top: calc(12 * var(--cu));
-    font-family: "EB Garamond", Georgia, serif;
-    font-size: calc(15.3333 * var(--cu));
-  }
-  .cert-foot-code { margin-top: calc(2 * var(--cu)); }
+  // Navigator compass star. The gold is used only here.
+  .cert-star-minor { fill: var(--pen-brick); }
+  .cert-star-major { fill: var(--pen-navy); }
+  .cert-nav-disc { fill: var(--pen-navy); stroke: #FAF5EA; stroke-width: 2; }
+  .cert-nav-gold { fill: none; stroke: #B08A3E; stroke-width: 1.5; }
+  .cert-nav-text { font-size: 9px; }
+
   .cert-code {
     font-family: "Cinzel", Georgia, serif;
     font-weight: 700;
@@ -2911,8 +2897,8 @@ body {
   // page, in the light theme whatever the reader chose for the screen (the
   // script also switches the theme for the length of the print).
   //
-  // Page size: the @page rules below name each layout, and initCertificate
-  // also writes a plain @page rule for the chosen one. Safari ignores @page
+  // Page size: the named @page rule below, plus a plain one that
+  // initCertificate writes. Safari ignores @page
   // size entirely, so the page says (certificate.qmd) to pick the same
   // orientation in its print window. (A CSS orientation fallback was tried and
   // dropped: Chrome reports the default page's orientation, not the @page one.)
@@ -2920,7 +2906,6 @@ body {
   // The sheet is in normal flow, not position: fixed (fixed content is what
   // some browsers print as a blank or repeated page). Every wrapper around it
   // is flattened so nothing offsets, scales or clips it.
-  @page cert-landscape { size: letter landscape; margin: 0; }
   @page cert-portrait { size: letter portrait; margin: 0; }
 
   :root:has(.cert-paper), :root:has(.cert-paper) body {
@@ -2958,13 +2943,17 @@ body {
     box-shadow: none !important;
   }
   .cert-stage { height: auto !important; margin: 0 !important; }
+  // Still locked: the browser's own Print command must not produce a
+  // certificate (the flattening above would otherwise reveal it).
+  body:has(.cert-paper) [data-pen-certificate-body].is-hidden { display: none !important; }
+  // No name typed: print an empty line, not the placeholder.
+  .cert-paper.is-unnamed .cert-name { color: transparent; }
   // The sheet is sized from the page it is given, not from fixed pixels: one
   // design unit is the largest that lets the whole sheet fit both the width
   // and the height of the page. So a browser that ignores @page size, or adds
   // its own margins, still prints the complete sheet, scaled, with no print
   // settings to change. Where @page size is honoured it fills the page.
-  .cert-paper.is-landscape { --cu: calc(min(100vw, 100vh * 1.2941) / 1056); }
-  .cert-paper.is-portrait { --cu: calc(min(100vw, 100vh * 0.7727) / 816); }
+  .cert-paper { --cu: calc(min(100vw, 100vh * 0.7727) / 816); }
   .cert-paper {
     position: relative !important;
     top: auto;
@@ -2980,8 +2969,7 @@ body {
     page-break-after: avoid;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-    &.is-landscape { page: cert-landscape; }
-    &.is-portrait { page: cert-portrait; }
+    page: cert-portrait;
   }
 }
 
@@ -3581,10 +3569,10 @@ kbd {
     letter-spacing: 0.04em;
     word-spacing: 0.12em;
   }
-  main :is(p, li, dd, dt, td, th, blockquote, summary, label) {
+  main :is(p, li, dd, dt, td, th, blockquote, summary, label):not(.cert-paper *) {
     line-height: 1.9;
   }
-  main :is(p, ul, ol, blockquote) { margin-bottom: 1.8rem; }
+  main :is(p, ul, ol, blockquote):not(.cert-paper *) { margin-bottom: 1.8rem; }
 }
 
 // Underline all links. Running text is already underlined; this adds the

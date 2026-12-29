@@ -27,7 +27,6 @@
   var KEY = "pen:progress:v1";
   var NAME_KEY = "pen:name:v1";
   var RECORD_KEY = "pen:record:v1";
-  var LAYOUT_KEY = "pen:certlayout:v1";
   var live = document.getElementById("pen-live");
   var manifest = window.penManifest || {};
 
@@ -393,7 +392,11 @@
     var dateOut = document.querySelectorAll("[data-pen-date-output]");
 
     function paintName() {
-      var name = readName() || "Your name here";
+      // The field first, so the name still shows if storage is blocked.
+      var typed = (nameInput && nameInput.value.trim()) || readName();
+      var sheet = document.querySelector("[data-pen-cert-paper]");
+      if (sheet) sheet.classList.toggle("is-unnamed", !typed);
+      var name = typed || "Your name here";
       Array.prototype.forEach.call(nameOut, function (el) { el.textContent = name; });
     }
 
@@ -418,16 +421,13 @@
       Array.prototype.forEach.call(document.querySelectorAll("[data-pen-nav-only]"), function (el) { el.hidden = !on; });
       Array.prototype.forEach.call(document.querySelectorAll("[data-pen-nav-code]"), function (el) { el.textContent = on ? nav.code : ""; });
     }
-    paintNav();
-    window.addEventListener("pen:navchange", paintNav);
 
-    // Layout (landscape or portrait), remembered on this device. The sheet is
-    // laid out at real paper size and scaled to the column on screen; print
-    // gets a matching @page size with no margin.
+    // The sheet is laid out at real paper size (letter portrait) and scaled
+    // to the column on screen; print gets a matching @page with no margin.
     var stage = document.querySelector("[data-pen-cert-stage]");
     var paper = document.querySelector("[data-pen-cert-paper]");
-    var radios = document.querySelectorAll("[data-pen-cert-layout]");
     var pageRule = document.createElement("style");
+    pageRule.textContent = "@page { size: letter portrait; margin: 0; }";
     document.head.appendChild(pageRule);
 
     // A long name wraps; if the sheet then overflows, step the name size
@@ -452,39 +452,31 @@
       stage.style.height = (paper.offsetHeight * scale) + "px";
     }
 
-    function setLayout(layout) {
-      if (layout !== "portrait") layout = "landscape";
-      if (paper) {
-        paper.classList.toggle("is-portrait", layout === "portrait");
-        paper.classList.toggle("is-landscape", layout === "landscape");
-      }
-      Array.prototype.forEach.call(radios, function (r) { r.checked = r.value === layout; });
-      pageRule.textContent = "@page { size: letter " + layout + "; margin: 0; }";
-      fit();
+    // The navigator sheet has its own seal; the class picks which one shows.
+    function paintSeal() {
+      var nav = window.penNav;
+      if (paper) paper.classList.toggle("is-navigator", Boolean(nav && nav.active && nav.code));
     }
+    function paintMode() { paintNav(); paintSeal(); fit(); }
+    paintMode();
+    window.addEventListener("pen:navchange", paintMode);
 
-    var savedLayout = "landscape";
-    try { savedLayout = window.localStorage.getItem(LAYOUT_KEY) || "landscape"; } catch (e) {}
-    setLayout(savedLayout);
-    Array.prototype.forEach.call(radios, function (r) {
-      r.addEventListener("change", function () {
-        if (!r.checked) return;
-        setLayout(r.value);
-        try { window.localStorage.setItem(LAYOUT_KEY, r.value); } catch (e) {}
-      });
-    });
     window.addEventListener("resize", fit);
-    if (nameInput) nameInput.addEventListener("input", fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    // The certificate faces can arrive after "ready"; measure again.
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fit);
 
     if (nameInput) {
       nameInput.value = readName();
       nameInput.addEventListener("input", function () {
+        nameInput.setCustomValidity("");
         writeName(nameInput.value.trim());
         paintName();
+        fit();
       });
     }
     paintName();
+    fit();
   }
 
   // Called from the certificate page's print button. Deferring one paint
@@ -493,6 +485,13 @@
   // the browser a real render pass of the current DOM before entering the
   // print pipeline, rather than calling window.print() synchronously.
   window.penPrintCertificate = function () {
+    // No name yet: say so at the field rather than make a blank certificate.
+    var input = document.querySelector("[data-pen-name-input]");
+    if (input && !input.value.trim()) {
+      input.setCustomValidity("Enter your name for the certificate first.");
+      input.reportValidity();
+      return;
+    }
     toLightForPrint();
     window.requestAnimationFrame(function () {
       window.requestAnimationFrame(function () {
