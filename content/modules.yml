@@ -99,7 +99,7 @@
       videos:
         - title: "ADA History"
           video: videos/module_1/History_of_ADA.mp4
-          duration: "9:54"
+          duration: "11:22"
           transcript: transcripts/module_1/history-of-ada.txt
     - id: "02"
       title: "Overview of the ADA"
@@ -178,7 +178,7 @@
           video: "videos/module_2/M2 City Data Video 2026.mp4"
           captions: assets/captions/module_2/city-data.vtt
           transcript: transcripts/module_2/city-data.txt
-          duration: "7:38"
+          duration: "7:24"
     - id: "03"
       title: "Scorecards"
       videos:
@@ -239,5 +239,5 @@
       videos:
         - title: "How to Make Sense of Scorecards"
           video: videos/module_3/Making_Sense_of_Scorecards.mp4
-          duration: "3:20"
+          duration: "7:51"
           transcript: transcripts/module_3/making-sense-of-scorecards.txt

@@ -1,561 +1,524 @@
 WEBVTT
 
 1
-00:00:01.960 --> 00:00:06.867
-Hello, and welcome back. So far,
-we've explored the National Data tab,
+00:00:02.214 --> 00:00:03.506
+Welcome back.
 
 2
-00:00:06.867 --> 00:00:10.512
+00:00:03.654 --> 00:00:06.495
+So far, we've explored the National Data tab,
+
+3
+00:00:06.495 --> 00:00:09.778
 including topics from
 community living to economics.
 
-3
-00:00:10.512 --> 00:00:15.840
-In this session, we're going to zoom in
+4
+00:00:09.798 --> 00:00:14.162
+In this session, we're gonna zoom in
 and take a deeper dive on city data.
 
-4
-00:00:16.190 --> 00:00:18.415
-Right now, we're on the home page,
-
 5
-00:00:18.415 --> 00:00:22.670
-so let's start by clicking on City
-Data on the top center banner.
+00:00:14.502 --> 00:00:19.890
+Right now, we're on the home page, so let's
+click on City Data on the top center banner.
 
 6
-00:00:24.900 --> 00:00:31.089
-Previously, we explored national data. This
+00:00:22.662 --> 00:00:28.498
+Before, we explored national data, so it
 was information collected by each state.
 
 7
-00:00:31.210 --> 00:00:37.799
-Whereas city data is specific to each city
-in each state. It's much more specific.
+00:00:28.646 --> 00:00:33.330
+whereas city data is specific
+to each city in each state.
 
 8
-00:00:38.380 --> 00:00:43.120
-Before we dive into the data, I want to
-orient you to the setup of the page.
+00:00:33.798 --> 00:00:38.034
+Before we dive into the data, I want
+to orient you to the setup of the page.
 
 9
-00:00:43.330 --> 00:00:45.420
+00:00:38.150 --> 00:00:40.466
 Each page will have a map.
 
 10
-00:00:46.980 --> 00:00:50.787
-General information on the number
-of residents in the city and the
+00:00:42.182 --> 00:00:44.993
+General information on the
+number of residents in the
 
 11
-00:00:50.787 --> 00:00:54.479
-number of residents and percentages
-of people with disabilities.
+00:00:44.993 --> 00:00:47.698
+city and the number of
+residents with disabilities.
 
 12
-00:00:55.000 --> 00:00:59.379
-And then below, there's a summary
-table that provides information on
+00:00:47.878 --> 00:00:53.201
+And below this, there is a summary table that
+provides information on disability demographics
 
 13
-00:00:59.379 --> 00:01:04.209
-disability demographics and ADA-PARC
-key indicators that we've seen before.
+00:00:53.201 --> 00:00:58.066
+and the ADA key indicators that we've seen
+before, including community participation.
 
 14
-00:01:04.319 --> 00:01:08.929
-Including community participation, work
-and economics, and community living.
+00:00:58.086 --> 00:01:00.626
+work and economics and community living.
 
 15
-00:01:11.630 --> 00:01:13.600
-Let's start by looking in the map.
+00:01:00.998 --> 00:01:03.314
+Alright, let's start by looking at the map.
 
 16
-00:01:14.430 --> 00:01:17.329
-In the corner, it says Chicago, Illinois.
+00:01:05.510 --> 00:01:08.210
+Above the map, it says Chicago, Illinois.
 
 17
-00:01:17.740 --> 00:01:23.270
-We have a key in the top right corner that
-tells us exactly what these colors means.
+00:01:08.934 --> 00:01:12.370
+And we have a key that tells us
+exactly what these colors mean.
 
 18
-00:01:23.300 --> 00:01:27.222
+00:01:12.678 --> 00:01:14.738
+This time, it's just in the right corner.
+
+19
+00:01:15.110 --> 00:01:18.642
 In this case, it's the percent
 of people with disabilities.
 
-19
-00:01:27.222 --> 00:01:30.345
-The map shows us the city
-we selected, Chicago,
-
 20
-00:01:30.345 --> 00:01:35.596
-broken down into different areas called
-census tracts. These areas are colored,
+00:01:18.726 --> 00:01:21.665
+The map shows us the city we selected, Chicago,
 
 21
-00:01:35.596 --> 00:01:38.920
-with darker colored areas
-showing places that have
+00:01:21.665 --> 00:01:25.042
+broken down into different
+areas called census tracts.
 
 22
-00:01:38.920 --> 00:01:42.110
-a higher percentage of
-people with disabilities.
+00:01:25.126 --> 00:01:29.245
+These areas are colored with
+darker colored areas showing places
 
 23
-00:01:42.140 --> 00:01:46.240
-And lighter colors show a lower
-percentage of people with disabilities.
+00:01:29.245 --> 00:01:32.978
+that have a higher percentage
+of people with disabilities.
 
 24
-00:01:46.480 --> 00:01:48.899
-This gray represents not applicable.
+00:01:33.062 --> 00:01:37.202
+and lighter colors showing a lower
+percentage of people with disabilities.
 
 25
-00:01:49.060 --> 00:01:51.627
-This either means that there's no people
+00:01:37.926 --> 00:01:41.170
+And this gray represents N/A, not applicable.
 
 26
-00:01:51.627 --> 00:01:54.451
-with disabilities who
-live in that district,
+00:01:41.510 --> 00:01:46.002
+This either means that there's no people
+with a disability who live in that district.
 
 27
-00:01:54.451 --> 00:01:57.789
-or it means that there wasn't
-enough data collected.
+00:01:46.022 --> 00:01:50.354
+Or more likely, it means that
+there wasn't enough data collected.
 
 28
-00:01:58.130 --> 00:02:00.990
-This can be one of the
+00:01:50.694 --> 00:01:53.650
+And this can be one of the
 downfalls of city data.
 
 29
-00:02:00.990 --> 00:02:03.539
+00:01:53.670 --> 00:01:55.858
 There might not be enough data collected.
 
 30
-00:02:04.210 --> 00:02:07.209
+00:01:56.262 --> 00:01:59.282
 On the left side of the map,
-there's a plus and a minus sign.
+there is a plus and a minus sign.
 
 31
-00:02:07.420 --> 00:02:09.765
+00:01:59.398 --> 00:02:01.842
 The minus sign zooms out the map,
 
 32
-00:02:09.765 --> 00:02:13.459
+00:02:03.334 --> 00:02:06.450
 so you can see more of the
-area, but less specifics.
+area but less specifics.
 
 33
-00:02:13.800 --> 00:02:16.032
-The plus sign zooms in the map,
+00:02:07.078 --> 00:02:10.642
+whereas the plus sign zooms in the map,
 
 34
-00:02:16.032 --> 00:02:20.280
-so you can see more specifics,
-but less of the entire city.
+00:02:11.014 --> 00:02:14.674
+so you can see more of the
+area but less specifics.
 
 35
-00:02:22.280 --> 00:02:25.009
-You can see that in the west of the city.
+00:02:17.542 --> 00:02:21.943
+We can see that in the south of Chicago,
+it's represented by this darker color.
 
 36
-00:02:25.220 --> 00:02:28.729
-In the south sides, it's
-represented by these darker colors.
+00:02:21.943 --> 00:02:26.066
+So there's more people with a disability
+who live in the south of Chicago.
 
 37
-00:02:28.729 --> 00:02:32.531
-So there's more people with
-disabilities who live in these areas.
+00:02:26.086 --> 00:02:31.033
+Whereas when you drag your mouse and go up north,
+you can see that it's represented by more of
 
 38
-00:02:32.531 --> 00:02:36.859
-Whereas, when you drag your mouse and
-go up north, there's lighter colors.
+00:02:31.033 --> 00:02:35.506
+this lighter color. So there's less people
+with disabilities who live in these areas.
 
 39
-00:02:36.859 --> 00:02:41.480
-There's… meaning there's less people with
-disabilities who live in these areas.
+00:02:35.622 --> 00:02:38.994
+You might start to wonder and
+reflect on your own cities and think.
 
 40
-00:02:41.620 --> 00:02:45.613
-You might start to wonder and reflect
-on your own cities and think,
+00:02:39.046 --> 00:02:44.370
+Why are there higher or lower concentrations
+of people with disabilities in certain areas?
 
 41
-00:02:45.613 --> 00:02:48.236
-why are there higher or
-lower percentages of
+00:02:44.966 --> 00:02:47.892
+To find more specific
+information about disability
 
 42
-00:02:48.236 --> 00:02:50.739
-people with disabilities in certain areas?
+00:02:47.892 --> 00:02:50.642
+data, we will scroll down to the summary table.
 
 43
-00:02:51.840 --> 00:02:55.015
-To find more specific information
-about disability data,
+00:02:54.310 --> 00:02:59.394
+This is a little bit different than what
+we've seen before, but it's the same concept.
 
 44
-00:02:55.015 --> 00:02:57.340
-we will scroll down to the summary table.
+00:02:59.394 --> 00:03:04.359
+And it tells us information about disability
+demographics, disability types, and the
 
 45
-00:02:57.570 --> 00:03:02.611
-This is a little different than what we've
-seen before, but it's the same concept.
+00:03:04.359 --> 00:03:09.266
+ADA-PARC key indicators, which are topics
+we've discussed in the National Data tab.
 
 46
-00:03:02.611 --> 00:03:07.037
-It tells us information about disability
-demographics, disability types,
-
-47
-00:03:07.037 --> 00:03:09.004
-and the ADA-PARC key indicators,
-
-48
-00:03:09.004 --> 00:03:12.570
-which are topics we've discussed
-in the National Data tab.
-
-49
-00:03:12.870 --> 00:03:17.780
+00:03:09.606 --> 00:03:14.226
 I will briefly review each category to
 help us understand how to read the data.
 
-50
-00:03:18.300 --> 00:03:21.179
-Let's start under Who
-Reports a Disability.
+47
+00:03:15.334 --> 00:03:19.346
+On the left side of the screen,
+click on "Who reports a disability."
 
-51
-00:03:22.640 --> 00:03:25.979
+48
+00:03:20.486 --> 00:03:22.226
+Let's scroll down a little bit.
+
+49
+00:03:23.910 --> 00:03:26.706
 Let's start with the race
 and ethnicity category.
 
-52
-00:03:26.300 --> 00:03:31.335
-Each box provides the percent of people
+50
+00:03:26.726 --> 00:03:31.042
+Each box provides the percentage of people
 with disabilities in that specific race,
 
-53
-00:03:31.335 --> 00:03:36.119
+51
+00:03:31.042 --> 00:03:34.994
 as well as the number of people with
 disabilities who identify as that race.
 
+52
+00:03:35.494 --> 00:03:39.601
+For example, 18.4% of Black
+people have a disability in
+
+53
+00:03:39.601 --> 00:03:44.306
+Chicago, which is about 137,000
+Black people with disabilities.
+
 54
-00:03:36.300 --> 00:03:41.285
-For example, 5.1% of Black people
-have a disability in Chicago,
+00:03:44.486 --> 00:03:48.178
+that is a much higher number
+compared to any other race.
 
 55
-00:03:41.285 --> 00:03:45.558
-which is about 137,000 Black
-people with disabilities.
+00:03:48.678 --> 00:03:52.210
+Let's move on to the next
+category and scroll below.
 
 56
-00:03:45.558 --> 00:03:50.860
-This is a much higher number compared
-to any other race in Chicago.
+00:03:55.494 --> 00:03:59.314
+The U.S. Census tracks data based
+on the terms "male" and "female."
 
 57
-00:03:51.830 --> 00:03:54.165
-Let's move on to the next category.
+00:03:59.462 --> 00:04:02.571
+Even though they may be outdated,
+these are the terms we will
 
 58
-00:03:54.165 --> 00:03:58.369
-The U.S. Census tracks data based
-on the terms male and female.
+00:04:02.571 --> 00:04:05.426
+use because this is what the
+data has been collected on.
 
 59
-00:03:58.620 --> 00:04:02.602
-Even though they may be outdated,
-these are the terms we will use,
+00:04:05.958 --> 00:04:10.002
+Next, you can find the percentage of
+people with disabilities in each age group.
 
 60
-00:04:02.602 --> 00:04:05.619
-because this is what the
-data's been collected on.
+00:04:10.054 --> 00:04:12.306
+I will let you explore this section on your own.
 
 61
-00:04:07.360 --> 00:04:11.734
-Next, you can find the percentage of people
-with disabilities in each age group.
+00:04:14.982 --> 00:04:17.522
+Let's scroll down and explore disability types.
 
 62
-00:04:11.734 --> 00:04:14.359
-I will let you explore
-this section on your own.
-
-63
-00:04:15.040 --> 00:04:18.720
-Lastly, let's scroll down and
-explore disability types.
-
-64
-00:04:18.720 --> 00:04:23.269
+00:04:18.054 --> 00:04:21.234
 There are different disability types
 that are tracked by the census.
 
+63
+00:04:21.254 --> 00:04:23.282
+There's hearing, vision.
+
+64
+00:04:23.430 --> 00:04:27.154
+cognitive, ambulatory, self-care,
+and independent living.
+
 65
-00:04:23.390 --> 00:04:29.030
-There's hearing, vision, cognitive,
-ambulatory, self-care, and independent living.
+00:04:27.398 --> 00:04:30.002
+These are all topics that we've explored before.
 
 66
-00:04:29.150 --> 00:04:31.733
-These are all topics
-we've explored before,
+00:04:30.278 --> 00:04:32.498
+Let's look at a self-care disability.
 
 67
-00:04:31.733 --> 00:04:34.736
-so let's choose self-care
-disability in this case.
-
-68
-00:04:34.736 --> 00:04:39.240
+00:04:32.742 --> 00:04:36.946
 A self-care disability is when a person
 has difficulty bathing or dressing.
 
-69
-00:04:39.530 --> 00:04:44.388
-About 61,000 people in Chicago
+68
+00:04:37.382 --> 00:04:41.042
+61,000 people in Chicago
 have a self-care disability.
 
+69
+00:04:41.094 --> 00:04:44.178
+So that's about 2.4% of this population.
+
 70
-00:04:44.388 --> 00:04:47.599
-So that's about 2.4% of the population.
+00:04:44.614 --> 00:04:48.082
+Now, let's compare this to an
+independent living disability.
 
 71
-00:04:47.910 --> 00:04:51.950
-Now, let's compare this to
-independent living disabilities.
+00:04:48.166 --> 00:04:50.898
+There are 123,000 people.
 
 72
-00:04:51.950 --> 00:04:55.168
-There are about 123,000
-people with disability…
+00:04:51.046 --> 00:04:53.970
+living with an independent
+living disability in Chicago.
 
 73
-00:04:55.168 --> 00:04:58.455
-with independent living
-disabilities in Chicago.
-
-74
-00:04:58.455 --> 00:05:00.920
+00:04:53.990 --> 00:04:56.786
 That's about 4.6% of the population.
 
-75
-00:05:00.920 --> 00:05:04.549
+74
+00:04:56.870 --> 00:05:00.082
 That's a higher percentage
 than self-care in Chicago.
 
+75
+00:05:01.062 --> 00:05:05.368
+To get to the next category, click on
+Close on the bottom right corner of the
+
 76
-00:05:05.170 --> 00:05:08.320
-Next, let's explore
-community participation.
+00:05:05.368 --> 00:05:09.394
+page, or you can scroll all the way
+up to the top to the key indicators.
 
 77
-00:05:10.130 --> 00:05:12.173
-The first category is insurance.
+00:05:11.590 --> 00:05:15.300
+The next three sections are
+ADA-PARC key indicators, including
 
 78
-00:05:12.173 --> 00:05:16.324
+00:05:15.300 --> 00:05:19.250
+community participation, work and
+economics, and community living.
+
+79
+00:05:19.462 --> 00:05:21.842
+Let's start with community participation.
+
+80
+00:05:25.382 --> 00:05:27.634
+The first category is health insurance.
+
+81
+00:05:28.390 --> 00:05:31.873
 You can find data on how many
 people in each city have insurance,
 
-79
-00:05:16.324 --> 00:05:20.539
+82
+00:05:31.873 --> 00:05:35.410
 have private or public insurance,
 or do not have insurance at all.
 
-80
-00:05:20.880 --> 00:05:23.814
-This data is divided
-by age groups as well,
-
-81
-00:05:23.814 --> 00:05:26.680
-so you can find very specific information.
-
-82
-00:05:26.950 --> 00:05:29.755
-You can also find
-information on education,
-
 83
-00:05:29.755 --> 00:05:34.583
-specifically how many people with
-disabilities have a high school diploma,
+00:05:35.686 --> 00:05:42.322
+This data is divided by age groups as well.
+So you can find very specific information
 
 84
-00:05:34.583 --> 00:05:35.888
-a bachelor's degree,
+00:05:42.342 --> 00:05:45.554
+on how many people with
+disabilities do or do not have
 
 85
-00:05:35.888 --> 00:05:40.129
-as well as the number of people
-who did not graduate high school.
+00:05:45.574 --> 00:05:46.738
+health insurance.
 
 86
-00:05:40.880 --> 00:05:43.932
-Lastly, you can find data on
-the types of transportation
+00:05:46.822 --> 00:05:50.491
+You can also find information
+about education, specifically how
 
 87
-00:05:43.932 --> 00:05:46.330
-people with disabilities
-use to get to work.
+00:05:50.491 --> 00:05:53.810
+many people with disabilities
+have a high school diploma.
 
 88
-00:05:47.210 --> 00:05:50.749
-Next, we're going to explore
-the work and economic category.
+00:05:54.502 --> 00:05:55.922
+a bachelor's degree.
 
 89
-00:05:53.430 --> 00:05:57.072
-In this section, you can find
-information about employment.
+00:05:55.942 --> 00:05:57.906
+as well as the number of people who
 
 90
-00:05:57.072 --> 00:06:01.577
-So, you can find information about the
-number of people who are employed,
+00:05:58.022 --> 00:05:59.762
+did not graduate high school.
 
 91
-00:06:01.577 --> 00:06:03.429
-either part-time or full-time.
+00:06:00.262 --> 00:06:02.898
+Lastly, you can find information
 
 92
-00:06:03.830 --> 00:06:08.320
-Unemployed, looking for work,
-or out of the labor force.
+00:06:03.270 --> 00:06:07.218
+on the types of transportation people
+with disabilities use to get to work.
 
 93
-00:06:08.770 --> 00:06:13.840
-You can find information on the median
-earnings of residents over the age of 16,
+00:06:08.070 --> 00:06:12.018
+To get to the next category, click on Close
+on the bottom right corner of the screen.
 
 94
-00:06:14.280 --> 00:06:17.468
-You can find information on
-the number and percentage
+00:06:13.734 --> 00:06:16.882
+Next, we will review Work and Economic category.
 
 95
-00:06:17.468 --> 00:06:20.475
-of people who live below
-the federal poverty line,
+00:06:18.150 --> 00:06:21.586
+In this section, you can find
+disability data on employment,
 
 96
-00:06:20.475 --> 00:06:22.520
-broken up by different age groups.
+00:06:21.734 --> 00:06:24.562
+earnings, poverty, and housing burden.
 
 97
-00:06:22.810 --> 00:06:26.205
-As well as information on
-housing cost burdens for
+00:06:24.870 --> 00:06:28.402
+To get to the next category, click
+on Close on the bottom right corner.
 
 98
-00:06:26.205 --> 00:06:29.329
-people who are renters
-or who have a mortgage.
+00:06:30.886 --> 00:06:34.226
+Lastly, you can find city
+data on community living.
 
 99
-00:06:30.310 --> 00:06:34.150
-Lastly, you can find information
-in community living.
+00:06:35.430 --> 00:06:37.912
+This shows you information
+on how many people with
 
 100
-00:06:34.400 --> 00:06:38.412
-This will show you information on
-the percentage of people who have a
+00:06:37.912 --> 00:06:40.146
+disabilities are the head of their household.
 
 101
-00:06:38.412 --> 00:06:42.366
-housing choice voucher and whose
-head of household has a disability,
+00:06:40.614 --> 00:06:43.090
+Now, let's scroll up to the top of the page
 
 102
-00:06:42.366 --> 00:06:44.925
-as well as people who
-live in public housing
+00:06:45.222 --> 00:06:47.924
+I will show you how to change
+the state or the territory,
 
 103
-00:06:44.925 --> 00:06:47.309
-whose head of household has a disability.
+00:06:47.924 --> 00:06:50.578
+so you can explore the cities
+that are important to you.
 
 104
-00:06:47.770 --> 00:06:51.345
-Lastly, I want to show you how
-to change the city and the state
+00:06:50.758 --> 00:06:53.202
+Select the state that you
+want to find the data in.
 
 105
-00:06:51.345 --> 00:06:54.579
-so that you can find information
-that's important to you.
+00:06:56.262 --> 00:06:58.610
+So let's take a look at
 
 106
-00:06:54.760 --> 00:06:57.575
-You'll scroll back to the
-top, and under state,
+00:07:00.134 --> 00:07:01.682
+Maine, for example.
 
 107
-00:06:57.575 --> 00:07:00.630
-you're gonna click on your
-state or your territory.
+00:07:02.438 --> 00:07:05.426
+And then to the right of
+this, you can click on city.
 
 108
-00:07:00.880 --> 00:07:03.800
-In this example, I'll
-click on Puerto Rico.
+00:07:05.542 --> 00:07:08.242
+and then select the city
+that you'd like to look at.
 
 109
-00:07:04.420 --> 00:07:06.300
-To the right of this is the city,
+00:07:09.958 --> 00:07:12.370
+Now a new map has been generated.
 
 110
-00:07:06.300 --> 00:07:09.320
-so you'll click on the city
-that you want to explore.
+00:07:13.190 --> 00:07:16.088
+In this video, we've
+explored information on city
 
 111
-00:07:09.730 --> 00:07:12.340
-In this case, I'll focus on San Juan.
+00:07:16.088 --> 00:07:19.282
+data, the key indicators,
+and how to explore this map.
 
 112
-00:07:13.140 --> 00:07:16.756
-You know that a new map has
-been generated when you can see
-
-113
-00:07:16.756 --> 00:07:20.249
-that name reflected on the top
-left corner of the screen.
-
-114
-00:07:21.060 --> 00:07:22.892
-To download any of this information,
-
-115
-00:07:22.892 --> 00:07:26.710
-you can click on the download button
-on the top right corner of the screen.
-
-116
-00:07:27.020 --> 00:07:30.827
-In this video, we explored
-information on city data,
-
-117
-00:07:30.827 --> 00:07:35.879
-the key indicators, and how to explore
-the map. Thanks for tuning in!
+00:07:19.302 --> 00:07:20.722
+Thanks for tuning in.
