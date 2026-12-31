@@ -24,7 +24,7 @@
 *.webm
 *.avi
 
-# Navigator roster made by scripts/navigator_codes.py. Not site content.
+# Local data files. Not site content.
 navigator-codes*.csv
 
 # R
@@ -40,5 +40,5 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Navigator records workbook holds names; keep it in the restricted Box folder
+# Local spreadsheets. Not site content.
 PEN records*.xlsx

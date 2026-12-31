@@ -114,7 +114,7 @@
         CONTACT + '">contact us<span class="visually-hidden"> (opens your email app)</span></a>.';
     } else if (fromLink !== code) {
       setBarHidden(false);
-      if (code) notice = "Navigator mode is now " + fromLink + ", replacing " + code + ".";
+      if (code) notice = "Navigator mode is now " + fromLink + ", replacing " + code + ". The progress saved here did not change. If it is not yours, choose <strong>Not you? Exit</strong>, then open your link again.";
       if (!write(fromLink)) {
         notice = "Your browser is not saving, so navigator mode will turn off when you leave this page.";
       }

@@ -25,12 +25,15 @@ with your code and the module already filled in.
 Choose **Not you? Exit** in the bar. PEN shows a warning first, then asks you
 to confirm.
 
-- **If you are the navigator** and you are leaving a shared computer, exit.
-  This signs your code out of that browser and clears the progress saved
-  there, so the next person starts fresh. To come back, use your personal
-  link or type your code.
+- **If you are the navigator** and you are leaving a shared computer, send any
+  check-ins and save your certificate if you have it, then exit. This signs
+  your code out of that browser and clears the progress saved there, so the
+  next person starts fresh. Closing the window does not. To come back, use
+  your personal link or type your code.
 - **If you are not the navigator**, exit, so nothing you do is recorded under
-  their code.
+  their code. If you are a navigator too, exit **before** you open your own
+  link. If you do not, their progress stays and PEN may ask you to check in for
+  modules you did not do.
 - **If you are the navigator on your own device**, stay in navigator mode.
   While you are out of it, your progress and check-ins do not count toward
   your code.
@@ -87,14 +90,37 @@ in this browser, like your progress. **Reset to defaults** puts everything back.
 <details>
 <summary>Where is my progress saved?</summary>
 
-Only in the browser you are using right now. There is no account and
-nothing is sent to us. That means:
+Only in the browser you are using right now. There is no account, and
+your progress is not sent to us. That means:
 
 - Your progress **will not follow you** to another device or browser.
 - **Clearing your browser data**, or using a private window, erases it.
+- **Some browsers clear it for you** if you do not visit for a while.
+- **Anyone who uses the same browser** can see it. On a shared computer, clear
+  it before you leave.
 
 If you switch devices, use **Mark complete** again on the units you
 already did to get them back.
+
+If you are a PEN navigator, only the check-ins you submit go to the PEN team.
+
+</details>
+
+<details>
+<summary>I am on a shared computer. What should I do?</summary>
+
+Your progress and the name on your certificate stay in the browser after you
+close it, so the next person can see them. Before you leave:
+
+1. Save your certificate as a PDF, if you have it.
+2. Go to [Your progress on How to use PEN](how-to-use.qmd#your-progress) and
+   choose **Clear my saved progress**.
+
+If PEN already shows someone else's progress when you start, clear it the same
+way first.
+
+If you are a PEN navigator, choose **Not you? Exit** in the bar instead. It
+clears your progress and signs your code out.
 
 </details>
 
@@ -113,8 +139,7 @@ unlocks**.
 <details>
 <summary>Is there a test or quiz?</summary>
 
-No. You will get a separate goal-setting worksheet to fill out and send back by
-email. See [How to use PEN](how-to-use.qmd).
+No. You mark each unit complete yourself when you are done with it.
 
 </details>
 

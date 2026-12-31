@@ -3,9 +3,9 @@
 
   Navigator mode only (assets/navigator-init.html). A navigator checks in
   once per module: a short form, outside the site, with their code and the
-  module filled in. There is no separate certificate check-in: once every
-  module's check-in is in, the team counts the certificate as earned, and the
-  last card says so. Submitting it sends them
+  module filled in. There is no separate certificate check-in: the last
+  module's check-in also stands for the certificate, and its card says so.
+  Submitting it sends them
   back here with ?checkin=<item>&code=<code>, and the site marks that check-in
   recorded.
 
@@ -21,9 +21,8 @@
   events on page load never open the card). Saved per code in
   localStorage `pen:checkin:v1` as { code: { "module-02": iso, ... } }.
 
-  SETTINGS, at the top of the script, holds everything that changes when the
-  real form (How PEN Works decisions consent-tool and checkin-contents)
-  replaces the stand-in demo/checkin.html: its address, the names of the fields
+  SETTINGS, at the top of the script, holds everything that depends on the
+  form: its address, the names of the fields
   PEN fills in, where Submit sends people back to, and whether the demo shows
   the optional note box. The form also asks two feedback questions (a 1 to 5
   usefulness rating and an open note) that PEN does not fill in. Whatever the
@@ -35,10 +34,10 @@
 (function () {
   "use strict";
 
-  // --- Settings: the only part to edit when the real form exists -------
+  // --- Settings: the only part to edit if the form changes -------
   var SETTINGS = {
     // The check-in form: a path from the site root, or a full https:// address.
-    // Qualtrics (scripts/qualtrics/README.md): reads code and item into
+    // Qualtrics reads code and item into
     // embedded data, and its End of Survey redirect sends people back with
     // ?checkin=<item>&code=<code>. The stand-in is "demo/checkin.html".
     form: "https://uic.ca1.qualtrics.com/jfe/form/SV_d42CNL3cFQJQYZ0",
@@ -50,7 +49,7 @@
     // path from the site root such as "index.html" for one fixed page.
     returnTo: "same page",
     // Google Forms: set form to the form's .../viewform address and fields to
-    // its entry ids (scripts/google_suite/README.md), with returnTo "" in
+    // its entry ids, with returnTo "" in
     // fields. Its confirmation message links back to <site>/?checkin=done.
     // The optional feedback note. This switch drives the demo form only; in a
     // real form, add or leave out that field.
@@ -133,6 +132,7 @@
     } catch (err) { return null; }
   }
   var ARROW = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var GO_ARROW = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
   function checkinBtn(code, item, cls) {
     var name = "Check in " + label(item);
     return '<a class="pen-checkin-btn' + (cls ? " " + cls : "") + '" href="' + esc(formHref(code, item)) + '">' +
@@ -144,7 +144,8 @@
 
   // --- The full-screen card ---------------------------------------------
   var dialog = null;
-  function openCard(html) {
+  // `top` is an optional row above the content (the "later" button).
+  function openCard(html, top) {
     if (!dialog) {
       dialog = document.createElement("dialog");
       dialog.className = "pen-checkin-card";
@@ -155,10 +156,12 @@
       });
       dialog.addEventListener("close", paintAll);
     }
-    dialog.innerHTML = '<div class="pen-checkin-inner">' + html + "</div>";
+    dialog.classList.toggle("has-top", Boolean(top));
+    dialog.innerHTML = (top || "") + '<div class="pen-checkin-inner">' + html + "</div>";
     if (typeof dialog.showModal === "function") {
       if (!dialog.open) dialog.showModal();
-      var first = dialog.querySelector(".pen-checkin-btn, button");
+      // The check-in comes first, though "later" sits above it on the page.
+      var first = dialog.querySelector(".pen-checkin-go") || dialog.querySelector(".pen-checkin-btn, button");
       if (first) first.focus();
     }
   }
@@ -172,16 +175,17 @@
       ? '<p class="pen-checkin-note"><strong>This is your last check-in.</strong> It also records your certificate.</p>'
       : '<p class="pen-checkin-note">Your certificate is recorded once all your module check-ins are in. Still to do after this one: ' +
         others.map(label).join(", ") + ".</p>";
-    openCard(kicker(code, "Navigator check-in") +
-      '<h2 id="pen-checkin-title">You finished ' + label(item) + "</h2>" +
+    openCard(
+      '<h2 id="pen-checkin-title">One step left in ' + label(item) + "</h2>" +
       '<ol class="pen-checkin-steps">' +
       '<li class="is-done"><span class="pen-checkin-n" aria-hidden="true">&#10003;</span>All ' + moduleCount(item.slice(7)) + " units complete</li>" +
       '<li class="is-now"><span class="pen-checkin-n" aria-hidden="true">2</span>Check in with the PEN team</li></ol>' +
-      "<p>As a navigator, you check in once per module. It is a short form with your code and the module already filled in, plus two quick questions about the module: how useful it was, and any feedback. Submit it, and you will come back here.</p>" +
+      "<p>It is a short form with two quick questions. Your code and module are already filled in, and you will come right back here.</p>" +
       certNote +
-      '<div class="pen-checkin-actions">' + checkinBtn(code, item) +
-      '<button type="button" class="pen-checkin-later" data-pen-checkin-close>I\u2019ll do it later</button></div>' +
-      '<p class="pen-checkin-small">Doing it later? It stays in the navigator bar and on the module page until it is done.</p>');
+      '<a class="pen-checkin-go" href="' + esc(formHref(code, item)) + '"><span>Check in now<span class="visually-hidden"> for ' + label(item) +
+      " (opens the check-in form)</span></span>" + GO_ARROW + "</a>",
+      '<div class="pen-checkin-top">' + kicker(code, "Navigator check-in") +
+      '<button type="button" class="pen-checkin-skip" data-pen-checkin-close>I\u2019ll do it later</button></div>');
   }
 
   function recordedCard(code, item) {
@@ -221,7 +225,7 @@
   // --- Home page: the navigator version of "Your progress" -------------
   // Each module row shows two steps, "Units done" then "Check in", the head
   // carries the code and a "checked in" count, and a footer says the last
-  // check-in unlocks the certificate. Turning navigator mode off restores
+  // check-in records the certificate. Turning navigator mode off restores
   // the plain tracker.
   var TICK = '<span aria-hidden="true">&#10003;</span> ';
   var SEAL = '<svg class="pen-track-seal" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.8 7 22l5-2.6 5 2.6-1.5-8.2"/></svg>';
@@ -263,7 +267,7 @@
     var all = checkedIn(code) === modules.length;
     if (list) list.insertAdjacentHTML("beforeend", '<p class="pen-track-cert' + (all ? " is-done" : "") + '" data-pen-checkin-ui>' + SEAL +
       (all ? "<span><strong>Certificate unlocked.</strong> Every module is checked in.</span>"
-           : "<span><strong>Certificate</strong> is unlocked with your last module check-in.</span>") + "</p>");
+           : "<span><strong>Certificate</strong> is recorded with your last module check-in.</span>") + "</p>");
   }
 
   // --- The navigator bar under the menu: check-ins at a glance ----------

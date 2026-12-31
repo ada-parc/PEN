@@ -36,20 +36,40 @@ closes on its own.
 </details>
 
 <details>
-<summary><span>General disability demographic information<span class="link-count"> 2 links</span></span></summary>
+<summary><span>General disability demographic information<span class="link-count"> 3 links</span></span></summary>
 
 <ul>
 <li><a href="https://www.census.gov/programs-surveys/acs/data.html" target="_blank" rel="noopener">American Community Survey (ACS) data<span class="visually-hidden"> (opens in a new tab)</span></a><span class="link-desc">U.S. Census Bureau tables and downloads on disability and other demographics.</span></li>
 <li><a href="https://data.cdc.gov/browse?category=500+Cities+%26+Places&amp;q=&amp;sortBy=relevance&amp;pageSize=20&amp;page=1" target="_blank" rel="noopener">CDC PLACES data<span class="visually-hidden"> (opens in a new tab)</span></a><span class="link-desc">Local health data for cities, counties, and neighborhoods from the CDC.</span></li>
+<li><a href="https://www.disabilitystatistics.org/" target="_blank" rel="noopener">Disability Statistics<span class="visually-hidden"> (opens in a new tab)</span></a><span class="link-desc">Disability data and statistics for the United States.</span></li>
 </ul>
 
 </details>
 
 <details>
-<summary><span>Disability housing information<span class="link-count"> 1 link</span></span></summary>
+<summary><span>Disability housing information<span class="link-count"> 2 links</span></span></summary>
 
 <ul>
 <li><a href="https://www.hud.gov/researchers" target="_blank" rel="noopener">HUD resources for researchers<span class="visually-hidden"> (opens in a new tab)</span></a><span class="link-desc">Housing data and reports from the U.S. Department of Housing and Urban Development.</span></li>
+<li><a href="https://www.tacinc.org/resources/priced-out/" target="_blank" rel="noopener">Priced Out<span class="visually-hidden"> (opens in a new tab)</span></a><span class="link-desc">A report on the affordable housing crisis for people with disabilities, from TAC.</span></li>
+</ul>
+
+</details>
+
+<details>
+<summary><span>Court cases<span class="link-count"> 1 link</span></span></summary>
+
+<ul>
+<li><a href="https://www.olmsteadrights.org/" target="_blank" rel="noopener">Olmstead Rights<span class="visually-hidden"> (opens in a new tab)</span></a><span class="link-desc">Information about the Olmstead decision and the right to live in the community.</span></li>
+</ul>
+
+</details>
+
+<details>
+<summary><span>Disability groups<span class="link-count"> 1 link</span></span></summary>
+
+<ul>
+<li><a href="https://www.samhsa.gov/data/" target="_blank" rel="noopener">SAMHSA data<span class="visually-hidden"> (opens in a new tab)</span></a><span class="link-desc">Data on mental health and substance use from the Substance Abuse and Mental Health Services Administration.</span></li>
 </ul>
 
 </details>

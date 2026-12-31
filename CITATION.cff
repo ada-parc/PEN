@@ -21,7 +21,6 @@ authors:
     given-names: Ariel
   - name: "ADA-PARC project"
     website: "https://adaparc.shinyapps.io/ADA_PARC/"
-license: CC-BY-4.0    # proposed, pending confirmation, see LICENSE
 keywords:
   - ADA
   - disability

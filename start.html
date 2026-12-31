@@ -64,7 +64,8 @@
   }
   main > section { width: 100%; }
   [hidden] { display: none !important; }
-  h1 { margin: 0; font-size: var(--pen-text-h1); line-height: 1.2; text-align: center; }
+  /* vw caps: long words must fit at 320px / 400% zoom with large text. */
+  h1 { margin: 0; font-size: min(var(--pen-text-h1), 11vw); line-height: 1.2; text-align: center; overflow-wrap: break-word; }
   h1:focus { outline: none; }
   .lede { margin: 0.75rem auto 0; max-width: 36rem; text-align: center; font-size: var(--pen-text-lede); }
 
@@ -77,7 +78,8 @@
     border-radius: 8px; padding: 1.75rem 1.5rem; min-height: 14rem;
     display: flex; flex-direction: column; gap: 0.6rem;
   }
-  .choice .big { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
+  .choice, .choice > *, .panel > * { min-width: 0; overflow-wrap: anywhere; }
+  .choice .big { font-size: min(1.6rem, 9vw); font-weight: 800; line-height: 1.2; }
   .choice .small { font-size: 1rem; flex: 1; }
   .choice .go {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700;
@@ -85,11 +87,13 @@
   }
   .choice:hover .go { background: var(--pen-hover-fill); color: var(--pen-on-hover-fill); }
   .choice .go svg { width: 1.6rem; height: 1.6rem; flex: none; }
-  .define {
-    max-width: 40rem; margin: 2.25rem auto 0; text-align: center;
-    padding-top: 1.5rem; border-top: 1px solid var(--pen-rule-faint);
+  /* Large text on a phone: full width for the words, so none are split. */
+  @media (max-width: 30rem) {
+    main { padding-left: 0.6rem; padding-right: 0.6rem; }
+    .choice { padding: 1rem 0.75rem; }
+    .choice .go, .btn { padding-left: 0.75rem; padding-right: 0.75rem; gap: 0.4rem; }
+    .choice .go svg, .btn svg { width: 1.2rem; height: 1.2rem; }
   }
-  .define strong { font-weight: 800; }
   :focus-visible { outline: 3px solid var(--pen-focus); outline-offset: 3px; }
 
   .current { margin: 1.5rem 0 0; text-align: center; font-size: 0.9rem; }
@@ -102,7 +106,7 @@
     border: 2px solid var(--pen-rule); border-left: 6px solid var(--pen-rule);
     border-radius: 8px; padding: 2rem 1.75rem; display: grid; gap: 1.1rem;
   }
-  .panel h1 { margin: 0; text-align: left; font-size: var(--pen-text-h2); }
+  .panel h1 { margin: 0; text-align: left; font-size: min(var(--pen-text-h2), 9vw); }
   .panel p { margin: 0; }
   label { display: block; font-weight: 800; font-size: 1.1rem; margin-bottom: 0.5rem; }
   input[type=text] {
@@ -134,10 +138,10 @@
 </head>
 <body>
 
-<div class="band"><div class="band-inner">
+<header class="band"><div class="band-inner">
   <img src="assets/brand/pen-badge-reversed.svg" alt="" width="48" height="48">
   <p><span class="band-name">PEN</span><br><span class="band-sub">Participation Equity Navigator · An initiative of ADA-PARC</span></p>
-</div></div>
+</div></header>
 
 <main>
   <!-- Step 1 -->
@@ -156,7 +160,6 @@
         <span class="go">Start the training <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </button>
     </div>
-    <p class="define"><strong>What is a navigator?</strong> A navigator is someone the PEN team has given a personal code. Navigators check in after each module so the team can see how the training is going.</p>
     <p class="current" id="current" hidden>
       <span id="current-text"></span>
       <button class="linkbtn" type="button" id="reset">Start over</button>

@@ -1,19 +1,15 @@
 <!doctype html>
 <!--
   DEMO ONLY. A stand-in for the navigator check-in form. The live site now uses
-  the Qualtrics survey (scripts/qualtrics/README.md); this page is kept only for
-  local demos, so the check-in
-  flow in assets/checkin-init.html can be shown end to end. Nothing is sent
+  a survey; this page is kept only for local demos, so the check-in flow in assets/checkin-init.html can be shown end to end. Nothing is sent
   anywhere: Submit just returns to PEN with ?checkin=<item>&code=<code>,
   which is what the real form's "on submit" redirect should do.
 
   It reads the parameters checkin-init.html adds with its default SETTINGS
-  (code, item, return, and note=off to hide the note box). When the real form
-  exists, point SETTINGS.form at it, then delete this folder and its entry
-  under `resources` in _quarto.yml.
+  (code, item, return, and note=off to hide the note box).
 
   Colors and type come from ../assets/tokens.css, so the page follows the
-  canon palette and the reader's saved Display theme. No raw hex here.
+  PEN palette and the reader's saved Display theme. No raw hex here.
 -->
 <html lang="en">
 <head>

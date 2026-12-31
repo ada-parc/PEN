@@ -15,7 +15,12 @@
         "true" (current within the set) on one of its unit pages.
      4. Name the two navigation landmarks so a screen reader's landmark list
         tells them apart: the main menu, and the "On this page" contents
-        (named by its own heading). -->
+        (named by its own heading).
+     5. Links marked role="button" (the Modules toggle, .btn links) promise to
+        work with Space as well as Enter; a link only does Enter by itself.
+     6. Publish the bar's height as --pen-bar-h and unpin the bar when it would
+        fill over a third of the window. Styles: pen.scss, "The bar slides
+        back in". -->
 <script>
   var mainNav = document.querySelector('nav.navbar');
   if (mainNav && !mainNav.hasAttribute('aria-label')) mainNav.setAttribute('aria-label', 'Main');
@@ -31,6 +36,30 @@
   document.querySelectorAll('.navbar .pen-parent-ext').forEach(function (s) {
     s.setAttribute('aria-hidden', 'true');
   });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== ' ' || e.defaultPrevented) return;
+    var a = e.target.closest && e.target.closest('a[role="button"][href]');
+    if (!a) return;
+    e.preventDefault();
+    a.click();
+  });
+  (function () {
+    var bar = document.getElementById('quarto-header');
+    var root = document.documentElement;
+    if (!bar) return;
+    function measure() {
+      // The open phone menu makes the bar tall for a moment; ignore that, or
+      // the bar would jump away while the menu is in use.
+      if (bar.querySelector('.navbar-collapse.show, .navbar-collapse.collapsing')) return;
+      var h = bar.offsetHeight;
+      var unpin = h > window.innerHeight / 3;
+      root.classList.toggle('pen-bar-static', unpin);
+      root.style.setProperty('--pen-bar-h', (unpin ? 0 : h) + 'px');
+    }
+    measure();
+    window.addEventListener('resize', measure);
+    if (window.ResizeObserver) new ResizeObserver(measure).observe(bar);
+  })();
   (function () {
     var m = window.location.pathname.match(/module-(0[1-3])(-unit-\d+)?(?:\.html)?$/);
     if (!m) return;

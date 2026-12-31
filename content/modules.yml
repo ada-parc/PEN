@@ -135,15 +135,15 @@
     scorecards, so you can find a specific number without a guide.
   objectives:
     - "Locate national-level disability data on the ADA-PARC site"
-    - "Locate city-level (metro area) data and say how it differs from national data"
+    - "Locate city-level data and say how it differs from national data"
     - "Read an ADA-PARC scorecard and say what it is comparing"
   adaparc_pages:
     - label: "ADA-PARC home"
       url: "https://adaparc.shinyapps.io/ADA_PARC/"
   activity: >
-    Find the same measure at the national level and for your own city or metro
-    area, and note which is higher and by how much.
-  terms: [national data, city data, metropolitan statistical area, scorecard]
+    Find the same measure at the national level and for your own city,
+    and note which is higher and by how much.
+  terms: [national data, city data, scorecard]
   no_slides: true   # units are screen-recorded demos of the ADA-PARC site; no decks
   downloads: []
   units:

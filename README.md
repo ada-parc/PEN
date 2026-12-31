@@ -215,8 +215,3 @@ best-practice item: two unlabeled `nav` landmarks on pages that have both the
 navbar and an "On this page" menu. A full VoiceOver/NVDA pass and testing with
 real PEN trainees have **not been done yet**. The public statement is
 `accessibility.qmd`; keep it true to what is measured.
-
-## License
-
-See [`LICENSE`](LICENSE). Proposed: CC BY 4.0 (content), MIT (code), pending
-confirmation.

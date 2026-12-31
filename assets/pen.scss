@@ -124,6 +124,25 @@ summary:focus-visible,
   --bs-navbar-hover-color: var(--pen-band-accent);
 }
 
+// The bar slides back in when the page scrolls up, so tabbing backward used to
+// land on items underneath it. Keep that much room above whatever takes focus.
+// --pen-bar-h is the bar's live height, set in assets/navbar-brand.html, which
+// also adds .pen-bar-static when the bar would fill over a third of the window
+// (400% zoom, a phone on its side): it then scrolls away with the page.
+a, button, input, select, textarea, summary, video, iframe, [tabindex] {
+  scroll-margin-top: calc(var(--pen-bar-h, 0px) + 0.75rem);
+  // The same for the Display button, fixed at the bottom left.
+  scroll-margin-bottom: 5rem;
+}
+.pen-bar-static #quarto-header {
+  position: absolute;
+  transform: none !important;
+}
+// Quarto pads a jumped-to section by the bar's height; not needed unpinned.
+.pen-bar-static section:target::before { display: none !important; }
+// Tabbing back into the bar while it is tucked away brings it out.
+#quarto-header:focus-within { transform: none !important; }
+
 // Navbar contrast on the navy field ---------------------------------------
 .navbar {
   // Bootstrap compiles the navbar fill to a literal, so it is pointed at the
@@ -598,7 +617,9 @@ a.external::after {
 }
 
 // A button is never wider than its column; large text wraps its label.
-.btn { max-width: 100%; white-space: normal; }
+.btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+// Bootstrap turns the outline off on .btn; keep the sitewide focus ring.
+.btn:focus-visible { outline: 3px solid var(--pen-focus); outline-offset: 2px; }
 
 // Buttons, large, minimal, high contrast -----------------------------------
 .btn-primary {
@@ -654,9 +675,13 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { color: var(--pen-ink); }
 }
 
 // Headings rhythm, large, generous, minimal --------------------------------
-h1 { font-size: 2.6rem; margin-bottom: 1.25rem; }
+// The vw cap only bites on narrow screens (and at 400% zoom), where a long word
+// such as "Understanding" was wider than the page and lost its end. A word that
+// still does not fit wraps instead of being cut.
+h1, h2, h3, h4 { overflow-wrap: break-word; }
+h1 { font-size: min(2.6rem, 11vw); margin-bottom: 1.25rem; }
 h2 {
-  font-size: 2rem;
+  font-size: min(2rem, 10vw);
   margin-top: 3.25rem;
   // Quarto's base theme puts a border-bottom rule under every h1/h2. That
   // reads as a line closing out the section above rather than opening the
@@ -666,7 +691,7 @@ h2 {
   border-bottom: none;
   padding-bottom: 0;
 }
-h3 { font-size: 1.4rem; margin-top: 2.25rem; color: var(--pen-ink); }
+h3 { font-size: min(1.4rem, 9vw); margin-top: 2.25rem; color: var(--pen-ink); }
 h4 { font-size: 1.1rem; color: var(--pen-ink-soft); }
 
 // Module number, stacked above the title inside the h1 itself (module
@@ -829,8 +854,8 @@ body {
 
 // All are links that navigate, styled as buttons. Brick fill for the one
 // primary action (instead of the usual navy); brick outline for the
-// secondary ("How the training works"). "Skip ahead to Resources" (a client
-// request, 2026-10-27) is a third, quieter kind: navy outline with a
+// secondary ("How the training works"). "Skip ahead to Resources"
+// is a third, quieter kind: navy outline with a
 // skip-ahead double chevron, so it never reads as a twin of the secondary. Hover has to be unmistakable without shadows, so each stacks
 // cues that do not depend on color alone: the fill inverts, a 3px ring
 // appears, the label underlines, and the arrow slides.
@@ -1124,7 +1149,8 @@ body {
 
   .hero-initiative-badge { width: 2rem; height: 2rem; }
 
-  .hero-title { font-size: var(--pen-text-h1); }
+  // The cap keeps "Participation" on one line at 320px.
+  .hero-title { font-size: min(var(--pen-text-h1), 13vw); }
 
   .hero-btn { width: 100%; justify-content: center; }
 
@@ -2456,6 +2482,7 @@ body {
     padding-top: 0.55rem;
     padding-bottom: 0.55rem;
     white-space: nowrap;
+    @media (max-width: 640px) { white-space: normal; }
   }
 }
 
@@ -2630,7 +2657,7 @@ body {
     column-gap: calc(64 * var(--cu));
     width: 100%;
   }
-  // Left empty for the signature until the client supplies it.
+  // Left empty for the signature.
   .cert-sig-space { height: calc(48 * var(--cu)); }
   .cert-sig-line { padding-top: calc(5 * var(--cu)); border-top: calc(1.25 * var(--cu)) solid var(--pen-navy); }
   .cert-sig-name {
@@ -3603,6 +3630,8 @@ kbd {
 // Reduce motion, chosen in the panel. Mirrors the media query below, which
 // still applies on its own for a device that asks for it.
 :root[data-pen-motion="reduce"] {
+  // The page's own scrolling is set on <html> itself, which `*` below misses.
+  scroll-behavior: auto !important;
   *,
   ::before,
   ::after {
@@ -4614,7 +4643,6 @@ dialog.pen-checkin-card {
     align-items: center;
     margin-top: 0.25rem;
   }
-  .pen-checkin-small { font-size: var(--pen-text-sm); }
   .pen-checkin-note {
     padding: 0.75rem 1rem;
     border-left: 6px solid var(--pen-chrome);
@@ -4623,11 +4651,115 @@ dialog.pen-checkin-card {
   }
   .pen-checkin-ok { font-size: var(--pen-text-h3); font-weight: 700; line-height: 1.25; }
 
+  // The prompt to check in: "later" is a small link where a close button
+  // would be, and the check-in is one very large button.
+  &.has-top[open] { display: flex; flex-direction: column; }
+  &.has-top .pen-checkin-inner { flex: 1 0 auto; width: 100%; min-height: 0; padding-top: 1rem; }
+  .pen-checkin-top {
+    // Stays in view when the card scrolls on a short screen.
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--pen-surface);
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 1rem 1.25rem 0.25rem 2rem;
+    .pen-checkin-kicker { text-transform: none; letter-spacing: 0; }
+  }
+  .pen-checkin-skip {
+    flex: none;
+    max-width: 60%;
+    font-family: inherit;
+    font-size: var(--pen-text-xs);
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--pen-ink);
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+    &:hover, &:focus-visible {
+      color: var(--pen-on-accent);
+      background: var(--pen-accent);
+      border-color: var(--pen-accent);
+      text-decoration: none;
+    }
+  }
+  .pen-checkin-go {
+    --go-edge: var(--pen-chrome);
+    --go-hover-fill: var(--pen-chrome);
+    --go-hover-text: var(--pen-on-chrome);
+    --go-hover-edge: var(--pen-apricot);
+    --go-hover-arrow: var(--pen-apricot);
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.35em;
+    min-height: 7.9rem;
+    margin: 0.25rem 0 0.75rem;
+    padding: 1rem;
+    font-size: min(3.2rem, 9.4vw);   // one line down to 320px
+    white-space: nowrap;
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--pen-on-accent);
+    background: var(--pen-accent);
+    border: 3px solid var(--pen-accent);
+    border-radius: 12px;
+    box-shadow: 0 8px 0 var(--go-edge);
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    svg { flex: none; width: 1em; height: 1em; transition: transform 0.15s ease; }
+    &:hover, &:focus-visible {
+      color: var(--go-hover-text);
+      background: var(--go-hover-fill);
+      border-color: var(--go-hover-fill);
+      box-shadow: 0 12px 0 var(--go-hover-edge);
+      text-decoration: none;
+      transform: translateY(-4px);
+      svg { color: var(--go-hover-arrow); transform: translateX(10px); }
+    }
+    &:active { transform: translateY(4px); box-shadow: 0 4px 0 var(--go-hover-edge); }
+  }
+  // Dark and high contrast turn the button white on hover, like other fills.
+  [data-pen-theme="dark"] & .pen-checkin-go {
+    --go-edge: var(--pen-rule);
+    --go-hover-fill: var(--pen-hover-fill);
+    --go-hover-text: var(--pen-on-hover-fill);
+    --go-hover-arrow: var(--pen-on-hover-fill);
+  }
+  [data-pen-theme="contrast"] & .pen-checkin-go {
+    --go-hover-fill: var(--pen-hover-fill);
+    --go-hover-text: var(--pen-on-hover-fill);
+    --go-hover-edge: var(--pen-hover-edge);
+    --go-hover-arrow: var(--pen-on-hover-fill);
+    &:hover, &:focus-visible { border-color: var(--pen-hover-edge); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pen-checkin-go, .pen-checkin-go svg { transition: none; transform: none !important; }
+  }
+  [data-pen-motion="reduce"] & {
+    .pen-checkin-go, .pen-checkin-go svg { transition: none; transform: none !important; }
+  }
+
   @media (max-width: 640px) {
+    .pen-checkin-top { flex-wrap: wrap; padding: 0.5rem 0.5rem 0.25rem 1.25rem; }
+    .pen-checkin-skip { margin-left: auto; }
+    .pen-checkin-top .pen-checkin-kicker { flex-direction: column; align-items: start; gap: 0; }
+    .pen-checkin-top .pen-checkin-kicker > [aria-hidden] { display: none; }
+    .pen-checkin-go { min-height: 6rem; padding: 0.75rem 0.5rem; }
     width: 100vw;
     height: 100dvh;
     border-radius: 0;
     .pen-checkin-inner { align-content: start; padding: 1.75rem 1.25rem; }
+    &.has-top .pen-checkin-inner { gap: 0.9rem; grid-template-columns: minmax(0, 1fr); padding: 0.5rem min(1.25rem, 6vw) 1.25rem; }
     h2 { font-size: var(--pen-text-h3); }
     .pen-checkin-actions { flex-direction: column; align-items: stretch; }
   }
@@ -4749,3 +4881,53 @@ dialog.pen-checkin-card {
   .pen-nav .pen-nav-status:has(.pen-nav-ck-btn) .pen-nav-dot { display: none; }
 }
 
+// Large and Extra large text on a phone, or at 400% zoom ---------------------
+// The Display text sizes grow every rem, so at 320px side-by-side rows ran out
+// of room and lost the ends of words. Stack them and give the text the full
+// width. Standard text is untouched.
+main { overflow-wrap: break-word; }
+@media (max-width: 480px) {
+  :root[data-pen-size="125"],
+  :root[data-pen-size="150"] {
+    // The page gutter grows with the text too; give half of it back.
+    main.content {
+      margin-left: -0.75rem;
+      margin-right: -0.75rem;
+    }
+    .btn { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .a11y-ways li,
+    .a11y-video li { padding-left: 0.75rem; padding-right: 0.75rem; }
+
+    .navbar .navbar-container .navbar-brand-container {
+      max-width: none;
+      margin-right: 0 !important;
+    }
+    .navbar .navbar-brand .navbar-title { font-size: min(1.6rem, 9vw); }
+
+    .hero-inner { padding-left: 0.6rem; padding-right: 0.6rem; }
+    .hero-modules a { padding-left: 0.6rem; padding-right: 0.6rem; column-gap: 0.5rem; }
+    .hero-modules-title { font-size: var(--pen-text-base); }
+    .hero-modules .status-pill {
+      grid-column: 1 / -1;
+      padding-left: 0.6rem;
+      padding-right: 0.6rem;
+    }
+    .unit-list a .status-pill {
+      margin-left: 0;
+      max-width: 100%;
+      padding-left: 0.6rem;
+      padding-right: 0.6rem;
+    }
+    .unit-list .unit-title { flex: 1 1 100%; }
+
+    .module-map summary { grid-template-columns: minmax(0, 1fr); }
+    .module-map-num { min-width: 0; text-align: left; }
+    .module-map-cols ul,
+    .module-map-cols ol { padding-left: 1rem; }
+
+    .audience-text { font-size: 1rem; }
+    .audience-icon { grid-row: auto; margin-bottom: 0.5rem; }
+    li:has(> .audience-icon),
+    li:has(.audience-text) { grid-template-columns: minmax(0, 1fr); }
+  }
+}

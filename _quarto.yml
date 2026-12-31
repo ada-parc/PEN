@@ -27,9 +27,8 @@ project:
     - "assets/transcripts/**"
     - "transcripts/**"
     - "videos/**"
-    # Stand-in for the navigator check-in form (assets/checkin-init.html)
-    # until the real one exists. Demo only.
-    - "demo/**"
+    # demo/ (the stand-in check-in form) is left out on purpose: check-ins go
+    # to the Qualtrics form, and the demo should not be on the public site.
     # The gate page (navigator or public). Hand-authored, not a Quarto page.
     - "start.html"
 
@@ -160,7 +159,7 @@ website:
       <p>Funded by NIDILRR under grants 90DP0026 and 90DPAD0001.</p>
       <details class="pen-footer-team">
       <summary>Research team</summary>
-      <p>Joy Hammel, Principal Investigator; Elnaz Alimi, Nikki Rothstein, Emmalynne Shumard, and Ariel Merritt, Research Assistants; Colin Heeneman, Research Assistant and App Developer.</p>
+      <p>Joy Hammel, Co-Principal Investigator; Elnaz Alimi, Nikki Rothstein, Emmalynne Shumard, and Ariel Merritt, Research Assistants; Colin Heeneman, Research Assistant and App Developer.</p>
       </details>
       </div>
 

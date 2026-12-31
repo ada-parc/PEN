@@ -73,8 +73,8 @@ test against it.
 <p class="a11y-intro">Every video added to PEN follows three rules.</p>
 
 <ul class="a11y-video">
-<li><h3>Captions</h3><p>Checked and corrected by a person, not left to auto-captions.</p></li>
-<li><h3>Transcript</h3><p>Read the full text on the page, open it in its own clean tab, or download it as a text file.</p></li>
+<li><h3>Captions</h3><p>Every video has captions. We are still checking them for errors.</p></li>
+<li><h3>Transcript</h3><p>Read the full text in its own clean tab, or download it as a text file.</p></li>
 <li><h3>No autoplay</h3><p>Nothing plays until you start it, and the player works with a keyboard.</p></li>
 </ul>
 
